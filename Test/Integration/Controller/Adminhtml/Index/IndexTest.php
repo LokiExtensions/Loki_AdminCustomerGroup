@@ -1,0 +1,30 @@
+<?php declare(strict_types=1);
+
+namespace Loki\AdminCustomerGroup\Test\Integration\Controller\Adminhtml\Index;
+
+use Magento\TestFramework\TestCase\AbstractBackendController;
+
+/**
+ * @magentoAppArea adminhtml
+ */
+class IndexTest extends AbstractBackendController
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->resource = 'Magento_Customer::group';
+        $this->uri = 'backend/loki_customer_group/index/index';
+    }
+
+    public function testGridRendersTheCoreListing(): void
+    {
+        $this->dispatch($this->uri);
+
+        $this->assertSame(200, $this->getResponse()->getHttpResponseCode());
+        $body = (string)$this->getResponse()->getBody();
+        $this->assertStringContainsString('Add New Customer Group', $body);
+        $this->assertStringContainsString('Retail', $body);
+        $this->assertStringContainsString('/customer/group/new/', $body);
+        $this->assertStringNotContainsString('data-action="select-row"', $body);
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Loki_AdminCustomerGroup::customer_groups"
+             title="Customer Groups (Loki)"
+             translate="title"
+             module="Loki_AdminCustomerGroup"
+             sortOrder="51"
+             parent="Magento_Customer::customer"
+             action="loki_customer_group/index/index"
+             resource="Magento_Customer::group"/>
+    </menu>
+</config>

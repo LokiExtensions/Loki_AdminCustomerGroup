@@ -1,0 +1,9 @@
+{
+    "module_name": "Loki_AdminCustomerGroup",
+    "composer_name": "loki/magento2-admin-customer-group",
+    "sequence": [
+        "Loki_AdminComponents",
+        "Magento_Backend",
+        "Magento_Customer"
+    ]
+}
