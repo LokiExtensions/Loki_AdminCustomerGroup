@@ -36,7 +36,7 @@ class FullAccessRoleTest extends RoleControllerTestCase
 
     public function testFormShowsSaveAndDelete(): void
     {
-        $this->dispatch('backend/loki_customer_group/index/edit/id/1');
+        $this->dispatch('backend/loki_customer_group/index/edit/id/2');
         $body = (string)$this->getResponse()->getBody();
         self::assertStringContainsString('<span>Save Customer Group</span>', $body);
         self::assertStringContainsString('<span>Delete</span>', $body);
