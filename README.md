@@ -22,7 +22,7 @@ An alternative customer-group management interface at **Customers > Customer Gro
 - CSV export of **all filtered rows**, not just the current page, in the current sort order. Columns are ID, group name, tax-class name, customers and excluded websites; spreadsheet-sensitive values are exported as text.
 - A **Customers** column with the number of customers per group: sortable, filterable by range, included in the export and linking to the customer grid filtered on that group.
 - An **Excluded Website(s)** column with a website filter and in the export. It is not sortable: a group can exclude several websites.
-- Confirmed bulk deletion of selected groups, with partial success and individual rejection messages for groups Magento does not allow deleting.
+- Confirmed bulk deletion of selected groups, with partial success and individual rejection messages for groups Magento does not allow deleting. One request deletes at most 500 groups and moves at most 5000 customers (see **Request limits**).
 - **Change Tax Class** as a bulk action: one sub-action per customer tax class sets it on the selected groups (also select all with filters and exclusions); names and excluded websites stay. Groups that already use the tax class are reported as a notice.
 - **Inline edit** of the group name and the tax class in the grid (double-click a cell, shared editor of Loki Admin Components), saved by the same service as the form. The name of NOT LOGGED IN cannot be changed, its tax class can. The editors are not offered without the save permission.
 - **Duplicate** a group from the row actions or the form: the copy gets the tax class and excluded websites of the original and the name "Copy of X" ("Copy of X (2)", "(3)" and so on when taken, up to 99 copies of one group; the original name is shortened to stay within 32 characters). The taken names are read with one query, the repository decides on uniqueness. The form button copies the stored group, not unsaved changes. NOT LOGGED IN can be copied; the copy is a normal group.
@@ -31,6 +31,16 @@ An alternative customer-group management interface at **Customers > Customer Gro
 The module defines `loki_customer_group_listing`, reusing Magento's customer-group collection and the shared listing infrastructure. It retains the core `customer_group_listing` bookmark namespace. Keyword search, export and bulk deletion are module-specific additions, not capabilities supplied by the core listing.
 
 Loki forms return to the Loki grid after Back, successful Save or Delete. The native **Customers > Customer Groups** interface remains available and retains its own forms and navigation.
+
+## Request limits
+
+Core moves the customers of a deleted group one by one, so one web request is bounded:
+
+- A bulk deletion or bulk tax class change processes **at most 500 groups**. The rest is not processed and listed in a notice: run the action again.
+- A deletion moves **at most 5000 customers** to the default group per request. A group with more customers than that is refused with a message and kept (also when deleted from its form); move some customers to another group in the customer grid first. Groups that would exceed the rest of the budget are skipped, later smaller ones still run.
+- Selections are accepted up to 10000 groups (and 10001 for *select all*), but only the first 500 are processed.
+
+Every group save, also by inline edit or bulk tax class change, marks the price index (`catalog_product_price`) as invalid, and deleting a group does the same for the catalog price rules; Magento rebuilds them with the `indexer_reindex_all_invalid` cron job. On a large catalog a bulk tax class change therefore leads to a reindex.
 
 ## Installation
 

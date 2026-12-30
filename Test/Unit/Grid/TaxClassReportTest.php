@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Loki\AdminCustomerGroup\Test\Unit\Grid;
 
+use Loki\AdminCustomerGroup\Grid\IdList;
 use Loki\AdminCustomerGroup\Grid\TaxClassReport;
 use Magento\Framework\Message\ManagerInterface;
 use PHPUnit\Framework\TestCase;
@@ -15,10 +16,11 @@ class TaxClassReportTest extends TestCase
         $log = [];
         $manager = $this->manager($log);
 
-        (new TaxClassReport())->addMessages($manager, [
+        (new TaxClassReport(new IdList()))->addMessages($manager, [
             'changed' => [5, 6, 7],
             'unchanged' => [8],
             'failed' => [9 => 'Input error.'],
+            'skipped' => [],
             'taxClass' => 'Wholesale',
         ]);
 
@@ -32,23 +34,32 @@ class TaxClassReportTest extends TestCase
     public function testASingleChangeUsesTheSingularMessage(): void
     {
         $log = [];
-        (new TaxClassReport())->addMessages($this->manager($log), [
+        (new TaxClassReport(new IdList()))->addMessages($this->manager($log), [
             'changed' => [5],
             'unchanged' => [],
             'failed' => [],
+            'skipped' => [],
             'taxClass' => 'Wholesale',
         ]);
 
         self::assertSame([['success', 'Customer group #5 now uses the tax class "Wholesale".']], $log);
     }
 
-    public function testLongListsAreCutAndCounted(): void
+    public function testSkippedGroupsAreReportedWithTheBudgetAndHowToContinue(): void
     {
-        self::assertSame('#1, #2', (new TaxClassReport())->listIds([1, 2]));
-        $text = (new TaxClassReport())->listIds(range(1, 25));
-        self::assertStringStartsWith('#1, #2,', $text);
-        self::assertStringContainsString('#20 and 5 more', $text);
-        self::assertStringNotContainsString('#21', $text);
+        $log = [];
+        (new TaxClassReport(new IdList()))->addMessages($this->manager($log), [
+            'changed' => [],
+            'unchanged' => [],
+            'failed' => [],
+            'skipped' => [501, 502],
+            'taxClass' => 'Wholesale',
+        ]);
+
+        self::assertSame([[
+            'notice',
+            'Not processed (2): #501, #502. One request changes at most 500 groups; run the action again.'
+        ]], $log);
     }
 
     private function manager(array &$log): ManagerInterface
@@ -64,13 +75,5 @@ class TaxClassReportTest extends TestCase
         }
 
         return $manager;
-    }
-
-    public function testExactlyTheListedNumberOfIdsHasNoMoreSuffix(): void
-    {
-        $text = (new TaxClassReport())->listIds(range(1, 20));
-
-        self::assertStringEndsWith('#20', $text);
-        self::assertStringNotContainsString('more', $text);
     }
 }

@@ -15,9 +15,11 @@ use Loki\AdminComponents\Ui\Button\ButtonFactory;
 use Loki\AdminCustomerGroup\Acl\Resources;
 use Loki\AdminCustomerGroup\Form\GroupProvider;
 use Loki\AdminCustomerGroup\Form\WebsiteOptions;
+use Loki\AdminCustomerGroup\Grid\BulkDelete;
 use Loki\AdminCustomerGroup\Grid\CustomerCounter;
 use Loki\AdminCustomerGroup\Grid\DefaultGroups;
 use Loki\AdminCustomerGroup\Grid\ReassignmentText;
+use Loki\AdminCustomerGroup\Grid\RequestBudget;
 use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Loki\AdminCustomerGroup\Group\GroupSaver;
 use Magento\Customer\Api\Data\GroupInterface;
@@ -29,6 +31,7 @@ use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Message\ManagerInterface as MessageManager;
+use Psr\Log\LoggerInterface;
 use Magento\Tax\Helper\Data as TaxHelper;
 use Magento\Tax\Model\TaxClass\Source\Customer as CustomerTaxOptions;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -107,7 +110,41 @@ class GroupProviderTest extends TestCase
         $this->provider()->getForm();
 
         self::assertFalse($this->createdFields['code']->getData('editable'));
-        self::assertSame(['disabled' => 'disabled'], $this->createdFields['code']->getData('field_attributes'));
+        self::assertSame(
+            ['maxlength' => GroupManagement::GROUP_CODE_MAX_LENGTH, 'disabled' => 'disabled'],
+            $this->createdFields['code']->getData('field_attributes')
+        );
+        self::assertNull($this->createdFields['tax_class_id']->getData('editable'));
+        self::assertArrayNotHasKey('disabled', $this->createdFields['tax_class_id']->getData('field_attributes'));
+    }
+
+    public function testEveryFieldIsReadOnlyWithoutTheSavePermission(): void
+    {
+        $this->params['id'] = '3';
+        $this->allowed = [Resources::VIEW, Resources::DELETE];
+
+        $this->provider()->getForm();
+
+        foreach (['code', 'tax_class_id', 'excluded_website_ids'] as $code) {
+            self::assertFalse($this->createdFields[$code]->getData('editable'), $code);
+            self::assertSame('disabled', $this->createdFields[$code]->getData('field_attributes')['disabled'], $code);
+        }
+        self::assertSame(
+            GroupManagement::GROUP_CODE_MAX_LENGTH,
+            $this->createdFields['code']->getData('field_attributes')['maxlength']
+        );
+    }
+
+    public function testNoFieldIsReadOnlyWithTheSavePermission(): void
+    {
+        $this->params['id'] = '3';
+
+        $this->provider()->getForm();
+
+        foreach (['tax_class_id', 'excluded_website_ids'] as $code) {
+            self::assertNull($this->createdFields[$code]->getData('editable'), $code);
+            self::assertArrayNotHasKey('disabled', $this->createdFields[$code]->getData('field_attributes'), $code);
+        }
     }
 
     public function testTheNameOfOtherGroupsStaysEditable(): void
@@ -190,6 +227,30 @@ class GroupProviderTest extends TestCase
             'Delete customer group "Wholesale" (ID 7)? 5 customers will be reassigned to the default group "General".',
             $item->getData('delete_confirmation')
         );
+    }
+
+    public function testNoCustomersAreCountedForGroupsThatCannotBeDeleted(): void
+    {
+        $group = $this->createStub(GroupInterface::class);
+        $group->method('getCode')->willReturn('General');
+        $this->groups->method('getById')->willReturn($group);
+        $this->excludedWebsites->method('getCustomerGroupExcludedWebsites')->willReturn([]);
+        $this->counter->expects(self::never())->method('countByGroup');
+
+        self::assertNull($this->provider()->getItem(1)->getData('delete_confirmation'));
+        self::assertNull($this->provider()->getItem(0)->getData('delete_confirmation'));
+    }
+
+    public function testNoCustomersAreCountedWithoutTheDeletePermission(): void
+    {
+        $group = $this->createStub(GroupInterface::class);
+        $group->method('getCode')->willReturn('Wholesale');
+        $this->groups->method('getById')->willReturn($group);
+        $this->excludedWebsites->method('getCustomerGroupExcludedWebsites')->willReturn([]);
+        $this->allowed = [Resources::VIEW, Resources::SAVE];
+        $this->counter->expects(self::never())->method('countByGroup');
+
+        self::assertNull($this->provider()->getItem(7)->getData('delete_confirmation'));
     }
 
     public function testAGroupWithoutCustomersReportsNothingToReassign(): void
@@ -277,10 +338,32 @@ class GroupProviderTest extends TestCase
     public function testDeletingReportsHowManyCustomersWereMoved(): void
     {
         $this->counter->expects(self::once())->method('countByGroup')->with([7])->willReturn([7 => 2]);
-        $this->groups->expects(self::once())->method('deleteById')->with(7);
+        $this->groups->expects(self::once())->method('deleteById')->with(7)->willReturn(true);
         $this->messages->expects(self::once())->method('addSuccessMessage')
             ->with('2 customers were moved to the default group "General".');
 
+        $this->provider()->deleteItem(new DataObject(['id' => '7']));
+    }
+
+    public function testAGroupWithMoreCustomersThanOneRequestMovesIsRefusedBeforeDeleting(): void
+    {
+        $this->counter->method('countByGroup')->willReturn([7 => RequestBudget::MAX_CUSTOMERS + 1]);
+        $this->groups->expects(self::never())->method('deleteById');
+        $this->messages->expects(self::never())->method('addSuccessMessage');
+
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('It has 5001 customers, more than the 5000 that one request can move');
+        $this->provider()->deleteItem(new DataObject(['id' => '7']));
+    }
+
+    public function testAGroupThatCoreRefusesToDeleteReportsTheCoreMessage(): void
+    {
+        $this->counter->method('countByGroup')->willReturn([]);
+        $this->groups->method('deleteById')->willThrowException(new LocalizedException(__('Cannot delete group.')));
+        $this->messages->expects(self::never())->method('addSuccessMessage');
+
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('Cannot delete group.');
         $this->provider()->deleteItem(new DataObject(['id' => '7']));
     }
 
@@ -330,7 +413,14 @@ class GroupProviderTest extends TestCase
             $this->defaultGroups,
             new ReassignmentText(),
             $this->messages,
-            new SelectedIds()
+            new SelectedIds(),
+            new BulkDelete(
+                $this->groups,
+                $this->counter,
+                $this->defaultGroups,
+                new RequestBudget(),
+                $this->createStub(LoggerInterface::class)
+            )
         );
     }
 
@@ -392,6 +482,7 @@ class GroupProviderTest extends TestCase
     public function testDeletingAGroupWithoutCustomersSaysNoneWereMoved(): void
     {
         $this->counter->method('countByGroup')->willReturn([]);
+        $this->groups->method('deleteById')->willReturn(true);
         $this->messages->expects(self::once())->method('addSuccessMessage')->with('No customers had to be moved.');
 
         $this->provider()->deleteItem(new DataObject(['id' => '7']));

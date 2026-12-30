@@ -2,10 +2,12 @@
 
 namespace Loki\AdminCustomerGroup\Form;
 
+use Loki\AdminComponents\Form\Field\Field;
 use Loki\AdminComponents\Form\Form;
 use Loki\AdminComponents\Form\FormBuilder;
 use Loki\AdminComponents\Provider\FormProviderInterface;
 use Loki\AdminCustomerGroup\Acl\Resources;
+use Loki\AdminCustomerGroup\Grid\BulkDelete;
 use Loki\AdminCustomerGroup\Grid\CustomerCounter;
 use Loki\AdminCustomerGroup\Grid\DefaultGroups;
 use Loki\AdminCustomerGroup\Grid\ReassignmentText;
@@ -19,6 +21,7 @@ use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Message\ManagerInterface as MessageManager;
+use Magento\Framework\Phrase;
 use Magento\Tax\Helper\Data as TaxHelper;
 use Magento\Tax\Model\TaxClass\Source\Customer as CustomerTaxOptions;
 
@@ -39,6 +42,7 @@ class GroupProvider implements FormProviderInterface
         private readonly ReassignmentText $reassignmentText,
         private readonly MessageManager $messageManager,
         private readonly SelectedIds $selectedIds,
+        private readonly BulkDelete $bulkDelete,
     ) {
     }
 
@@ -52,27 +56,28 @@ class GroupProvider implements FormProviderInterface
             true,
             fieldAttributes: ['maxlength' => GroupManagement::GROUP_CODE_MAX_LENGTH]
         );
-        if ($this->getRequestedId() === 0) {
-            $name->setData('editable', false);
-            $name->setData('field_attributes', ['disabled' => 'disabled']);
+        $taxClass = $this->formBuilder->createField(
+            'tax_class_id',
+            (string)__('Tax Class'),
+            true,
+            'select',
+            options: $this->taxOptions
+        );
+        $websites = $this->formBuilder->createField(
+            'excluded_website_ids',
+            (string)__('Excluded Website(s)'),
+            false,
+            'multiselect',
+            options: $this->websiteOptions
+        );
+        if (!$this->authorization->isAllowed(Resources::SAVE)) {
+            array_map($this->makeReadOnly(...), [$name, $taxClass, $websites]);
+        } elseif ($this->getRequestedId() === 0) {
+            $this->makeReadOnly($name);
         }
-        $form->addFieldset($this->formBuilder->createFieldset('base', (string)__('Group Information'), [
-            $name,
-            $this->formBuilder->createField(
-                'tax_class_id',
-                (string)__('Tax Class'),
-                true,
-                'select',
-                options: $this->taxOptions
-            ),
-            $this->formBuilder->createField(
-                'excluded_website_ids',
-                (string)__('Excluded Website(s)'),
-                false,
-                'multiselect',
-                options: $this->websiteOptions
-            ),
-        ]));
+        $form->addFieldset(
+            $this->formBuilder->createFieldset('base', (string)__('Group Information'), [$name, $taxClass, $websites])
+        );
         $form->addButton($this->formBuilder->createButton('closeAction', (string)__('Back'), id: 'back'));
         if ($this->getRequestedId() !== null && $this->authorization->isAllowed(Resources::SAVE)) {
             $form->addButton($this->formBuilder->createButton(
@@ -110,18 +115,22 @@ class GroupProvider implements FormProviderInterface
         $this->authorize(Resources::VIEW);
         $id = $this->validateId($identifier);
         $group = $this->groupRepository->getById($id);
-        return new DataObject([
+        $item = new DataObject([
             'id' => $id,
             'code' => $group->getCode(),
             'tax_class_id' => $group->getTaxClassId(),
             'excluded_website_ids' => $this->excludedWebsites->getCustomerGroupExcludedWebsites($id),
-            'delete_confirmation' => $this->reassignmentText->confirmGroup(
+        ]);
+        if ($this->canBeDeleted($id)) {
+            $item->setData('delete_confirmation', $this->reassignmentText->confirmGroup(
                 (string)$group->getCode(),
                 $id,
                 $this->customerCounter->countByGroup([$id])[$id] ?? 0,
                 $this->defaultGroups->getName()
-            ),
-        ]);
+            ));
+        }
+
+        return $item;
     }
 
     public function createItem(): DataObject
@@ -152,11 +161,27 @@ class GroupProvider implements FormProviderInterface
     {
         $this->authorize(Resources::DELETE);
         $id = $this->validateId($item->getId());
-        $customers = $this->customerCounter->countByGroup([$id])[$id] ?? 0;
-        $this->groupRepository->deleteById($id);
+        $result = $this->bulkDelete->execute([$id]);
+        if ($result['deleted'] === []) {
+            throw new LocalizedException(
+                new Phrase($result['rejected'][$id] ?? (string)__('The customer group could not be deleted.'))
+            );
+        }
         $this->messageManager->addSuccessMessage(
-            $this->reassignmentText->moved($customers, $this->defaultGroups->getName())
+            $this->reassignmentText->moved($result['moved'], $this->defaultGroups->getName())
         );
+    }
+
+    private function makeReadOnly(Field $field): void
+    {
+        $field->setData('editable', false);
+        $field->setData('field_attributes', [...(array)$field->getData('field_attributes'), 'disabled' => 'disabled']);
+    }
+
+    private function canBeDeleted(int $id): bool
+    {
+        return $this->authorization->isAllowed(Resources::DELETE)
+            && !in_array($id, $this->defaultGroups->getProtectedIds(), true);
     }
 
     private function authorize(string $resource): void

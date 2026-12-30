@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Test\Integration\Grid;
 
 use Loki\AdminCustomerGroup\Acl\Resources;
+use Loki\AdminCustomerGroup\Grid\RequestBudget;
 use Magento\Customer\Api\Data\GroupExtensionInterfaceFactory;
 use Magento\Customer\Api\Data\GroupInterfaceFactory;
 use Magento\Customer\Api\GroupRepositoryInterface;
+use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Message\MessageInterface;
 use Magento\Tax\Api\Data\TaxClassInterfaceFactory;
 use Magento\Tax\Api\TaxClassRepositoryInterface;
@@ -158,6 +160,34 @@ class MassTaxClassControllerTest extends AbstractBackendController
         $this->getRequest()->setMethod('GET')->setParams(['selected' => [$group], 'tax_class_id' => $taxClass]);
         $this->dispatch($this->uri);
         self::assertSame(3, (int)$this->getRepository()->getById($group)->getTaxClassId());
+    }
+
+    public function testOneRequestChangesAtMostTheGroupBudgetAndReportsTheRest(): void
+    {
+        $taxClass = $this->createTaxClass('LokiBulkTax budget');
+        $connection = $this->_objectManager->get(ResourceConnection::class)->getConnection();
+        $rows = [];
+        for ($index = 0; $index < RequestBudget::MAX_GROUPS + 2; $index++) {
+            $rows[] = ['customer_group_code' => sprintf('LokiBudget %04d', $index), 'tax_class_id' => 3];
+        }
+        $connection->insertMultiple($connection->getTableName('customer_group'), $rows);
+        $ids = array_map('intval', $connection->fetchCol(
+            $connection->select()->from($connection->getTableName('customer_group'), 'customer_group_id')
+                ->where('customer_group_code LIKE ?', 'LokiBudget %')->order('customer_group_id ASC')
+        ));
+
+        $this->post(['selected' => $ids, 'tax_class_id' => $taxClass]);
+
+        $remaining = array_slice($ids, RequestBudget::MAX_GROUPS);
+        $this->assertSessionMessages(
+            self::equalTo([
+                'Not processed (2): #' . implode(', #', $remaining)
+                . '. One request changes at most 500 groups; run the action again.',
+            ]),
+            MessageInterface::TYPE_NOTICE
+        );
+        self::assertSame($taxClass, (int)$this->getRepository()->getById($ids[RequestBudget::MAX_GROUPS - 1])->getTaxClassId());
+        self::assertSame(3, (int)$this->getRepository()->getById($remaining[0])->getTaxClassId());
     }
 
     private function post(array $data): void

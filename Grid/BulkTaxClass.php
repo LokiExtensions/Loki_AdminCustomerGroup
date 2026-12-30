@@ -17,6 +17,7 @@ class BulkTaxClass
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly GroupSaver $groupSaver,
         private readonly CustomerTaxOptions $taxOptions,
+        private readonly RequestBudget $budget,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -25,12 +26,19 @@ class BulkTaxClass
      * Sets the tax class of each group on its own; callers check the save permission.
      *
      * @param int[] $ids
-     * @return array{changed: int[], unchanged: int[], failed: array<int, string>, taxClass: string}
+     * @return array{changed: int[], unchanged: int[], failed: array<int, string>, skipped: int[], taxClass: string}
      */
     public function execute(array $ids, mixed $taxClassId): array
     {
         $taxClass = $this->findTaxClass($taxClassId);
-        $result = ['changed' => [], 'unchanged' => [], 'failed' => [], 'taxClass' => $taxClass['label']];
+        [$ids, $leftOver] = $this->budget->splitGroups($ids);
+        $result = [
+            'changed' => [],
+            'unchanged' => [],
+            'failed' => [],
+            'skipped' => $leftOver,
+            'taxClass' => $taxClass['label']
+        ];
         foreach ($ids as $id) {
             try {
                 $group = $this->groupRepository->getById($id);

@@ -40,6 +40,14 @@
 **Then** the confirmation states how many customers will be reassigned to the default group and names that group, without counting protected groups that will be kept  
 **And** the count follows later changes of the selection and is still correct for the whole filtered set.
 
+### when-the-selection-is-larger-than-one-request-handles
+
+**Given** a selection of more than 500 groups, or groups holding together more than 5000 customers  
+**When** I confirm bulk deletion  
+**Then** the first groups are deleted within 500 groups and 5000 moved customers per request  
+**And** the groups that were not processed are listed in a notice that tells me to run the action again  
+**And** a group with more than 5000 customers is refused with a message and kept.
+
 ### when-the-result-states-the-moved-customers
 
 **Given** a deletion that removed groups holding customers  

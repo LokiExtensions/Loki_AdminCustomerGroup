@@ -8,10 +8,12 @@ use Magento\Framework\Message\ManagerInterface;
 
 class TaxClassReport
 {
-    private const LISTED_IDS = 20;
+    public function __construct(private readonly IdList $idList)
+    {
+    }
 
     /**
-     * @param array{changed: int[], unchanged: int[], failed: array<int, string>, taxClass: string} $result
+     * @param array{changed: int[], unchanged: int[], failed: array<int, string>, skipped: int[], taxClass: string} $result
      */
     public function addMessages(ManagerInterface $messageManager, array $result): void
     {
@@ -27,27 +29,26 @@ class TaxClassReport
                 '%1 customer groups now use the tax class "%2": %3.',
                 $changed,
                 $result['taxClass'],
-                $this->listIds($result['changed'])
+                $this->idList->format($result['changed'])
             ));
         }
         if ($result['unchanged'] !== []) {
             $messageManager->addNoticeMessage(__(
                 'Already using the tax class "%1" and left as they are: %2.',
                 $result['taxClass'],
-                $this->listIds($result['unchanged'])
+                $this->idList->format($result['unchanged'])
             ));
         }
         foreach ($result['failed'] as $id => $reason) {
             $messageManager->addErrorMessage(__('Customer group #%1: %2', $id, $reason));
         }
-    }
-
-    public function listIds(array $ids): string
-    {
-        $shown = array_map(static fn (int $id): string => '#' . $id, array_slice($ids, 0, self::LISTED_IDS));
-        $list = implode(', ', $shown);
-        $more = count($ids) - self::LISTED_IDS;
-
-        return $more > 0 ? (string)__('%1 and %2 more', $list, $more) : $list;
+        if ($result['skipped'] !== []) {
+            $messageManager->addNoticeMessage(__(
+                'Not processed (%1): %2. One request changes at most %3 groups; run the action again.',
+                count($result['skipped']),
+                $this->idList->format($result['skipped']),
+                RequestBudget::MAX_GROUPS
+            ));
+        }
     }
 }

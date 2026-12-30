@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Test\Unit\Grid;
 
 use Loki\AdminCustomerGroup\Grid\BulkTaxClass;
+use Loki\AdminCustomerGroup\Grid\RequestBudget;
 use Loki\AdminCustomerGroup\Group\GroupSaver;
 use Magento\Customer\Api\Data\GroupInterface;
 use Magento\Customer\Api\GroupRepositoryInterface;
@@ -47,6 +48,7 @@ class BulkTaxClassTest extends TestCase
             $repository,
             $this->createStub(GroupSaver::class),
             $this->taxOptions(),
+            new RequestBudget(),
             $this->createStub(LoggerInterface::class)
         );
 
@@ -70,7 +72,7 @@ class BulkTaxClassTest extends TestCase
             self::callback(static fn (array $context): bool => $context['exception'] instanceof \RuntimeException
                 && $context['id'] === 5)
         );
-        $bulk = new BulkTaxClass($this->repository([5 => 3]), $saver, $this->taxOptions(), $logger);
+        $bulk = new BulkTaxClass($this->repository([5 => 3]), $saver, $this->taxOptions(), new RequestBudget(), $logger);
 
         $result = $bulk->execute([5], 4);
 
@@ -83,6 +85,7 @@ class BulkTaxClassTest extends TestCase
             $this->repository($taxClassByGroup),
             $saver,
             $this->taxOptions(),
+            new RequestBudget(),
             $this->createStub(LoggerInterface::class)
         );
     }
@@ -124,6 +127,7 @@ class BulkTaxClassTest extends TestCase
             $this->repository([]),
             $this->createStub(GroupSaver::class),
             $options,
+            new RequestBudget(),
             $this->createStub(LoggerInterface::class)
         );
 
@@ -138,6 +142,7 @@ class BulkTaxClassTest extends TestCase
             $this->repository([]),
             $this->createStub(GroupSaver::class),
             $options,
+            new RequestBudget(),
             $this->createStub(LoggerInterface::class)
         );
 
@@ -154,5 +159,30 @@ class BulkTaxClassTest extends TestCase
 
         self::assertSame([], $result['changed']);
         self::assertSame([6], $result['unchanged']);
+    }
+
+    public function testGroupsBeyondTheGroupBudgetAreSkippedAndNotLoaded(): void
+    {
+        $ids = range(1, RequestBudget::MAX_GROUPS + 3);
+        $repository = $this->createMock(GroupRepositoryInterface::class);
+        $repository->expects(self::exactly(RequestBudget::MAX_GROUPS))->method('getById')
+            ->willThrowException(new NoSuchEntityException(__('Missing')));
+        $bulk = new BulkTaxClass(
+            $repository,
+            $this->createStub(GroupSaver::class),
+            $this->taxOptions(),
+            new RequestBudget(),
+            $this->createStub(LoggerInterface::class)
+        );
+
+        $result = $bulk->execute($ids, '3');
+
+        self::assertSame([501, 502, 503], $result['skipped']);
+        self::assertCount(RequestBudget::MAX_GROUPS, $result['failed']);
+    }
+
+    public function testNothingIsSkippedWithinTheBudget(): void
+    {
+        self::assertSame([], $this->bulk($this->createStub(GroupSaver::class), [6 => 4])->execute([6], '4')['skipped']);
     }
 }

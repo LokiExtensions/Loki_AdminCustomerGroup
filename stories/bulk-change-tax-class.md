@@ -22,6 +22,13 @@
 **When** the action runs  
 **Then** the changed groups are reported as a success, the unchanged ones as a notice and the failed ones as individual errors with their ID.
 
+### when-the-selection-is-larger-than-one-request-handles
+
+**Given** a selection of more than 500 groups  
+**When** the action runs  
+**Then** the first 500 groups are processed  
+**And** the others are listed in a notice that tells me to run the action again.
+
 ### when-the-request-is-not-valid
 
 **Given** an unknown or non-customer tax class, no selection, malformed ids, an invalid form key or a GET request  
