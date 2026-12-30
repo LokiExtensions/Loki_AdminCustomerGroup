@@ -40,4 +40,48 @@ class CustomerCounterTest extends TestCase
 
         self::assertSame([3 => 12, 7 => 1], (new CustomerCounter($resource))->countByGroup(['3', 0, 3, '7']));
     }
+
+    public function testEachGroupIsCountedOncePerRequestAndOnlyTheUnknownOnesAreAskedLater(): void
+    {
+        $queried = [];
+        $select = $this->createMock(Select::class);
+        $select->method('from')->willReturnSelf();
+        $select->method('group')->willReturnSelf();
+        $select->method('where')->willReturnCallback(
+            function (string $condition, array $ids) use (&$queried, $select): Select {
+                $queried[] = $ids;
+                return $select;
+            }
+        );
+        $connection = $this->createMock(AdapterInterface::class);
+        $connection->method('select')->willReturn($select);
+        $connection->method('fetchPairs')->willReturnOnConsecutiveCalls(['3' => '12'], ['9' => '4']);
+        $resource = $this->createStub(ResourceConnection::class);
+        $resource->method('getConnection')->willReturn($connection);
+        $resource->method('getTableName')->willReturn('customer_entity');
+        $counter = new CustomerCounter($resource);
+
+        self::assertSame([3 => 12], $counter->countByGroup([3, 5]));
+        self::assertSame([3 => 12, 9 => 4], $counter->countByGroup([3, 5, 9]));
+        self::assertSame([3 => 12], $counter->countByGroup([3]));
+        self::assertSame([[3, 5], [9]], $queried);
+    }
+
+    public function testTheCountsAreReadAgainAfterTheRequestStateIsReset(): void
+    {
+        $select = $this->createStub(Select::class);
+        $select->method('from')->willReturnSelf();
+        $select->method('where')->willReturnSelf();
+        $select->method('group')->willReturnSelf();
+        $connection = $this->createMock(AdapterInterface::class);
+        $connection->method('select')->willReturn($select);
+        $connection->expects(self::exactly(2))->method('fetchPairs')->willReturnOnConsecutiveCalls(['3' => '1'], ['3' => '2']);
+        $resource = $this->createStub(ResourceConnection::class);
+        $resource->method('getConnection')->willReturn($connection);
+        $counter = new CustomerCounter($resource);
+
+        self::assertSame([3 => 1], $counter->countByGroup([3]));
+        $counter->_resetState();
+        self::assertSame([3 => 2], $counter->countByGroup([3]));
+    }
 }

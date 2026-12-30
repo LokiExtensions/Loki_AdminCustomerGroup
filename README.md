@@ -42,6 +42,22 @@ Core moves the customers of a deleted group one by one, so one web request is bo
 
 Every group save, also by inline edit or bulk tax class change, marks the price index (`catalog_product_price`) as invalid, and deleting a group does the same for the catalog price rules; Magento rebuilds them with the `indexer_reindex_all_invalid` cron job. On a large catalog a bulk tax class change therefore leads to a reindex.
 
+## Performance on large shops
+
+- The **Customers** column counts the rows of `customer_entity` per group in one aggregated query on every grid load. Core has no index on `customer_entity.group_id`, so that query scans the table (measured at 1 million customers: about 650 ms, against 357 ms with an index). The module does not ship an index on a core table. Shops with millions of customers can add one in a project module:
+
+  ```xml
+  <table name="customer_entity">
+      <index referenceId="CUSTOMER_ENTITY_GROUP_ID" indexType="btree">
+          <column name="group_id"/>
+      </index>
+  </table>
+  ```
+
+  It also speeds up the count in the delete confirmation and the reassignment that core runs when a group is deleted.
+- Counts are read once per request. A filtered set that spans several pages is counted a second time for the delete confirmation (only with the delete permission and up to 1000 groups).
+- The edit form counts customers only for groups that can be deleted and only with the delete permission.
+
 ## Installation
 
 Requires Loki Admin Components **1.4.0 or newer within 1.x** for the shared CSP-compatible form infrastructure.
