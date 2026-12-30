@@ -16,7 +16,7 @@ if (getenv('LOKI_CUSTOMER_GROUP_DISPOSABLE') !== '1') {
     exit(2);
 }
 
-[, $action, $username] = $argv + [null, null, null];
+[, $action, $username] = ($_SERVER['argv'] ?? []) + [null, null, null];
 if (!in_array($action, ['seed', 'cleanup'], true) || !preg_match('/^lokiqa[0-9a-f]{24}$/D', (string)$username)) {
     fwrite(STDERR, "Usage: php limited-admin.php {seed|cleanup} fixture-username [password permissions]\n");
     exit(2);
