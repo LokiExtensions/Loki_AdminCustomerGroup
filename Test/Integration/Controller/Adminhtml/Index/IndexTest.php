@@ -71,4 +71,15 @@ class IndexTest extends AbstractBackendController
         $this->assertStringContainsString('"protectedIds":[0,1]', $body);
         $this->assertMatchesRegularExpression('/"counts":\{[^}]*"1":1/', $body);
     }
+
+    public function testGridOffersOneTaxClassSubActionPerCustomerTaxClass(): void
+    {
+        $this->dispatch($this->uri);
+
+        $body = (string)$this->getResponse()->getBody();
+        $this->assertStringContainsString('>Change Tax Class</button>', $body);
+        $this->assertStringContainsString('loki_customer_group/index/massTaxClass/tax_class_id/3/', $body);
+        $this->assertStringContainsString('action-submenu"', $body);
+        $this->assertStringContainsString('Retail Customer', $body);
+    }
 }

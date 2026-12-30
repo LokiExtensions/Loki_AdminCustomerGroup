@@ -17,6 +17,7 @@
                         <item name="customer_count" xsi:type="string">Loki_AdminCustomerGroup::grid/cell/customer-count.phtml</item>
                     </argument>
                     <argument name="mass_actions" xsi:type="array">
+                        <item name="tax_class" xsi:type="object">Loki\AdminCustomerGroup\Grid\TaxClassMassAction</item>
                         <item name="delete" xsi:type="array">
                             <item name="label" xsi:type="string" translate="true">Delete</item>
                             <item name="url" xsi:type="string">loki_customer_group/index/massDelete</item>

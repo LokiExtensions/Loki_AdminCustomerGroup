@@ -26,6 +26,7 @@ class ViewAndDeleteRoleTest extends RoleControllerTestCase
         self::assertStringContainsString('loki_customer_group/index/massDelete', $body);
         self::assertStringContainsString('loki_customer_group/index/delete', $body);
         self::assertStringNotContainsString('x-data="LokiAdminInlineEditComponent"', $body);
+        self::assertStringNotContainsString('loki_customer_group/index/massTaxClass', $body);
     }
 
     public function testFormShowsDeleteButNotSave(): void

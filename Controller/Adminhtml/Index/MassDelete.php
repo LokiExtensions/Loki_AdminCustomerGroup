@@ -8,8 +8,7 @@ use Loki\AdminCustomerGroup\Acl\Resources;
 use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
 use Loki\AdminCustomerGroup\Grid\BulkDelete;
 use Loki\AdminCustomerGroup\Grid\DeleteReport;
-use Loki\AdminCustomerGroup\Grid\FilteredCollection;
-use Loki\AdminCustomerGroup\Grid\SelectedIds;
+use Loki\AdminCustomerGroup\Grid\MassSelection;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Redirect;
@@ -25,8 +24,7 @@ class MassDelete extends AbstractGroupAction implements HttpPostActionInterface
         Context $context,
         private readonly BulkDelete $bulkDelete,
         private readonly DeleteReport $deleteReport,
-        private readonly SelectedIds $selectedIds,
-        private readonly FilteredCollection $filteredCollection,
+        private readonly MassSelection $massSelection,
         private readonly Validator $formKeyValidator,
         private readonly LoggerInterface $logger
     ) {
@@ -40,7 +38,7 @@ class MassDelete extends AbstractGroupAction implements HttpPostActionInterface
             return $this->resultRedirectFactory->create()->setPath('*/*/index');
         }
         try {
-            $result = $this->bulkDelete->execute($this->getSelectedIds());
+            $result = $this->bulkDelete->execute($this->massSelection->getIds($this->getRequest()));
             $this->deleteReport->addMessages($this->messageManager, $result);
         } catch (LocalizedException $exception) {
             $this->messageManager->addErrorMessage($exception->getMessage());
@@ -49,20 +47,5 @@ class MassDelete extends AbstractGroupAction implements HttpPostActionInterface
             $this->messageManager->addErrorMessage(__('The customer group selection could not be processed.'));
         }
         return $this->resultRedirectFactory->create()->setPath('*/*/index');
-    }
-
-    private function getSelectedIds(): array
-    {
-        $selected = $this->getRequest()->getParam('selected');
-        if ($selected !== null) {
-            return $this->selectedIds->normalize($selected);
-        }
-        $excluded = $this->getRequest()->getParam('excluded');
-        if ($excluded !== 'false' && !is_array($excluded)) {
-            throw new LocalizedException(__('Select customer groups to delete.'));
-        }
-        $excludedIds = is_array($excluded) && $excluded !== [] ? $this->selectedIds->normalize($excluded) : [];
-        $ids = $this->filteredCollection->getIds($this->getRequest()->getParams(), $excludedIds, 10001);
-        return $this->selectedIds->normalize($ids);
     }
 }

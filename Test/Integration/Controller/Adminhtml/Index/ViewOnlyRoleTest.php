@@ -29,6 +29,7 @@ class ViewOnlyRoleTest extends RoleControllerTestCase
         self::assertStringNotContainsString('loki_customer_group/index/delete', $body);
         self::assertStringNotContainsString('loki_customer_group/index/duplicate', $body);
         self::assertStringNotContainsString('x-data="LokiAdminInlineEditComponent"', $body);
+        self::assertStringNotContainsString('loki_customer_group/index/massTaxClass', $body);
         self::assertStringContainsString('Retail', $body);
     }
 

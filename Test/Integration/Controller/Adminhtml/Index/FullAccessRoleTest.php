@@ -15,7 +15,7 @@ class FullAccessRoleTest extends RoleControllerTestCase
 
     protected function allowedEndpoints(): array
     {
-        return ['index', 'edit', 'new', 'customers', 'export', 'massDelete', 'delete', 'duplicate', 'inlineEdit'];
+        return ['index', 'edit', 'new', 'customers', 'export', 'massDelete', 'delete', 'duplicate', 'inlineEdit', 'massTaxClass'];
     }
 
     public function testGridAndFormShowEveryControl(): void
@@ -26,6 +26,7 @@ class FullAccessRoleTest extends RoleControllerTestCase
         self::assertStringContainsString('loki_customer_group/index/massDelete', $body);
         self::assertStringContainsString('loki_customer_group/index/delete', $body);
         self::assertStringContainsString('x-data="LokiAdminInlineEditComponent"', $body);
+        self::assertStringContainsString('loki_customer_group/index/massTaxClass', $body);
         self::assertStringContainsString('loki_customer_group/index/inlineEdit', html_entity_decode($body));
     }
 

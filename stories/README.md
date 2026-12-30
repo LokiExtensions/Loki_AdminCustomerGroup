@@ -31,6 +31,9 @@ The stories describe acceptance criteria, not a claim that every supported platf
 | Duplicate: copied tax class and exclusions, messages, redirect to the copy, guest group, form key and method | `Test/Integration/Grid/DuplicateControllerTest.php` |
 | Duplicate: row action, form button and permission | `Test/Unit/Ui/Component/Listing/Column/GroupActionsTest.php`, `GroupProviderTest.php::testDuplicateButton*`, `Test/Unit/Form/GroupViewModelTest.php`, `Test/Integration/Controller/Adminhtml/Index/*RoleTest.php` |
 | Shared group save (form, duplicate): exclusions kept when only name and tax class change | `GroupProviderTest.php::testSaverKeepsExclusions*` |
+| Bulk tax class: result per group, tax class validation, messages | `Test/Unit/Grid/BulkTaxClassTest.php`, `Test/Unit/Grid/TaxClassReportTest.php` |
+| Bulk tax class: dynamic sub-actions, shared selection resolver | `Test/Unit/Grid/TaxClassMassActionTest.php`, `Test/Unit/Grid/MassSelectionTest.php`, `IndexTest.php::testGridOffersOneTaxClassSubActionPerCustomerTaxClass` |
+| Bulk tax class: endpoint (selected, select all, exclusions, guest group, invalid input, form key, GET) | `Test/Integration/Grid/MassTaxClassControllerTest.php`, `Test/Integration/Controller/Adminhtml/Index/*RoleTest.php` |
 | Inline edit: input shape, ids, bounds | `Test/Unit/Group/InlineEditInputTest.php`, `Test/Eris/GridSafetyTest.php::testInlineEditAcceptsOnlyTheDocumentedFieldsAndIds` |
 | Inline edit: per-group result, guest group rules, unchanged values, failures | `Test/Unit/Group/InlineEditTest.php` |
 | Inline edit: endpoint (JSON result, partial failure, tax class, exclusions kept, guest group, form key, GET, shapes) | `Test/Integration/Grid/InlineEditControllerTest.php`, `Test/Integration/Grid/InlineEditClashTest.php` |
