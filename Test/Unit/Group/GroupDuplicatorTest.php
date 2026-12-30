@@ -100,4 +100,19 @@ class GroupDuplicatorTest extends TestCase
 
         return $repository;
     }
+
+    public function testGroupWithoutExtensionAttributesIsCopiedWithoutExcludedWebsites(): void
+    {
+        $group = $this->createStub(GroupInterface::class);
+        $group->method('getCode')->willReturn('Wholesale');
+        $group->method('getTaxClassId')->willReturn(4);
+        $group->method('getExtensionAttributes')->willReturn(null);
+        $repository = $this->createStub(GroupRepositoryInterface::class);
+        $repository->method('getById')->willReturn($group);
+        $saver = $this->createMock(GroupSaver::class);
+        $saver->expects(self::once())->method('save')->with(null, 'Copy of Wholesale', 4, [])
+            ->willReturn($this->createStub(GroupInterface::class));
+
+        (new GroupDuplicator($repository, $saver, new DuplicateName()))->duplicate(7);
+    }
 }

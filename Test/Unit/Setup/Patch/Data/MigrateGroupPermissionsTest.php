@@ -25,9 +25,15 @@ class MigrateGroupPermissionsTest extends TestCase
     {
         $events = [];
         $wheres = [];
-        $selectFactory = function (string $name) use (&$wheres): Select {
+        $froms = [];
+        $selectFactory = function (string $name) use (&$wheres, &$froms): Select {
             $select = $this->createMock(Select::class);
-            $select->method('from')->willReturnSelf();
+            $select->method('from')->willReturnCallback(
+                function (mixed $table, mixed $columns) use (&$froms, $name, $select) {
+                    $froms[$name] = [$table, $columns];
+                    return $select;
+                }
+            );
             $select->method('where')->willReturnCallback(
                 function (string $condition, mixed $value = null) use (&$wheres, $name, $select) {
                     $wheres[$name][] = [$condition, $value];
@@ -83,6 +89,12 @@ class MigrateGroupPermissionsTest extends TestCase
         foreach ($resources as $index => $resource) {
             $existing = $wheres['select' . ($index * 2)];
             $copy = $wheres['select' . ($index * 2 + 1)];
+            self::assertSame([['child' => 'authorization_rule_prefixed'], ['rule_id']], $froms['select' . ($index * 2)]);
+            [$parentTable, $parentColumns] = $froms['select' . ($index * 2 + 1)];
+            self::assertSame(['parent' => 'authorization_rule_prefixed'], $parentTable);
+            self::assertSame(['role_id', 'privileges', 'permission'], array_values(array_filter($parentColumns, 'is_string')));
+            self::assertSame(3, count(array_filter($parentColumns, 'is_string')));
+            self::assertSame("'" . $resource . "'", (string)$parentColumns['resource_id']);
             self::assertContains(['child.resource_id = ?', $resource], $existing);
             self::assertContains(['child.role_id = parent.role_id', null], $existing);
             self::assertContains(['parent.resource_id = ?', 'Magento_Customer::group'], $copy);

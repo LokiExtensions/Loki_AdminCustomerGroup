@@ -22,7 +22,7 @@ class GridDeleteImpactTest extends TestCase
 {
     public function testOtherGridsAreLeftAlone(): void
     {
-        $result = ['aclResource' => 'x'];
+        $result = ['aclResource' => 'x', 'other' => 'y'];
         $grid = $this->grid('cms_page_listing', [], 0);
 
         self::assertSame($result, $this->plugin()->afterGetJsData($grid, $result));
@@ -32,7 +32,7 @@ class GridDeleteImpactTest extends TestCase
     {
         $grid = $this->grid(GridDeleteImpact::GRID_NAMESPACE, [], 0);
 
-        self::assertSame([], $this->plugin(false)->afterGetJsData($grid, []));
+        self::assertSame(['a' => 1, 'b' => 2], $this->plugin(false)->afterGetJsData($grid, ['a' => 1, 'b' => 2]));
     }
 
     public function testCountsComeFromThePageWhenItHoldsTheWholeFilteredSet(): void
@@ -46,7 +46,7 @@ class GridDeleteImpactTest extends TestCase
 
         $impact = $this->plugin(true, $filtered)->afterGetJsData($grid, [])['deleteImpact'];
 
-        self::assertEquals((object)[0 => 0, 1 => 12], $impact['counts']);
+        self::assertSame([0 => 0, 1 => 12], (array)$impact['counts']);
         self::assertSame([0, 1], $impact['protectedIds']);
         self::assertSame(['none', 'one', 'many'], array_keys($impact['texts']));
         self::assertStringContainsString('"General"', $impact['texts']['one']);
@@ -81,7 +81,10 @@ class GridDeleteImpactTest extends TestCase
         $filtered = $this->createStub(FilteredCollection::class);
         $filtered->method('get')->willThrowException(new \RuntimeException('boom'));
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects(self::once())->method('warning');
+        $logger->expects(self::once())->method('warning')->with(
+            self::isType('string'),
+            self::callback(static fn (array $context): bool => $context['exception'] instanceof \RuntimeException)
+        );
 
         $impact = $this->plugin(true, $filtered, $logger)->afterGetJsData($grid, [])['deleteImpact'];
 
@@ -121,5 +124,33 @@ class GridDeleteImpactTest extends TestCase
             new ReassignmentText(),
             $logger ?? $this->createStub(LoggerInterface::class)
         );
+    }
+
+    public function testExistingJsDataIsKeptNextToTheImpact(): void
+    {
+        $grid = $this->grid(GridDeleteImpact::GRID_NAMESPACE, [], 0);
+
+        $result = $this->plugin()->afterGetJsData($grid, ['aclResource' => 'x', 'other' => 'y']);
+
+        self::assertSame('x', $result['aclResource']);
+        self::assertSame('y', $result['other']);
+        self::assertArrayHasKey('deleteImpact', $result);
+    }
+
+    public function testExactlyTheLimitStillGetsCounts(): void
+    {
+        $grid = $this->grid(
+            GridDeleteImpact::GRID_NAMESPACE,
+            [new DataObject(['customer_group_id' => 1])],
+            GridDeleteImpact::COUNT_LIMIT
+        );
+        $collection = $this->createStub(Collection::class);
+        $collection->method('getBoundedCounts')->willReturn([1 => 3]);
+        $filtered = $this->createStub(FilteredCollection::class);
+        $filtered->method('get')->willReturn($collection);
+
+        $impact = $this->plugin(true, $filtered)->afterGetJsData($grid, [])['deleteImpact'];
+
+        self::assertSame([1 => 3], (array)$impact['counts']);
     }
 }

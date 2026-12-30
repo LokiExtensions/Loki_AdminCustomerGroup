@@ -378,4 +378,12 @@ class GroupProviderTest extends TestCase
 
         return $builder;
     }
+
+    public function testDeletingAGroupWithoutCustomersSaysNoneWereMoved(): void
+    {
+        $this->counter->method('countByGroup')->willReturn([]);
+        $this->messages->expects(self::once())->method('addSuccessMessage')->with('No customers had to be moved.');
+
+        $this->provider()->deleteItem(new DataObject(['id' => '7']));
+    }
 }

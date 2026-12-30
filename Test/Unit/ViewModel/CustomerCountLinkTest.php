@@ -22,12 +22,12 @@ class CustomerCountLinkTest extends TestCase
 
     public function testNoLinkWithoutCustomers(): void
     {
-        self::assertNull((new CustomerCountLink($this->createStub(UrlInterface::class), $this->auth(true)))->getUrl(7, 0));
+        self::assertNull((new CustomerCountLink($this->url(), $this->auth(true)))->getUrl(7, 0));
     }
 
     public function testNoLinkWithoutPermissionToTheCustomerGrid(): void
     {
-        self::assertNull((new CustomerCountLink($this->createStub(UrlInterface::class), $this->auth(false)))->getUrl(7, 3));
+        self::assertNull((new CustomerCountLink($this->url(), $this->auth(false)))->getUrl(7, 3));
     }
 
     private function auth(bool $allowed): AuthorizationInterface
@@ -35,5 +35,23 @@ class CustomerCountLinkTest extends TestCase
         $authorization = $this->createMock(AuthorizationInterface::class);
         $authorization->method('isAllowed')->with('Magento_Customer::manage')->willReturn($allowed);
         return $authorization;
+    }
+
+    public function testASingleCustomerIsLinked(): void
+    {
+        self::assertSame('https://example.test/c', (new CustomerCountLink($this->url(), $this->auth(true)))->getUrl(7, 1));
+    }
+
+    public function testNoCustomersAndNoPermissionGiveNoLink(): void
+    {
+        self::assertNull((new CustomerCountLink($this->url(), $this->auth(false)))->getUrl(7, 0));
+    }
+
+    private function url(): UrlInterface
+    {
+        $url = $this->createStub(UrlInterface::class);
+        $url->method('getUrl')->willReturn('https://example.test/c');
+
+        return $url;
     }
 }

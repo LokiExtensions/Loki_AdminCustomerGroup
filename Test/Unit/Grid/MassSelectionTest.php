@@ -43,8 +43,12 @@ class MassSelectionTest extends TestCase
 
     public function testNoSelectionAtAllIsRejected(): void
     {
+        $filtered = $this->createMock(FilteredCollection::class);
+        $filtered->expects(self::never())->method('getIds');
+
         $this->expectException(LocalizedException::class);
-        $this->selection($this->createStub(FilteredCollection::class))->getIds($this->request(['excluded' => 'true']));
+        $this->expectExceptionMessage('Select customer groups first.');
+        $this->selection($filtered)->getIds($this->request(['excluded' => 'true']));
     }
 
     public function testEmptySelectionIsRejected(): void
@@ -65,5 +69,15 @@ class MassSelectionTest extends TestCase
         $request->method('getParams')->willReturn($params);
 
         return $request;
+    }
+
+    public function testMissingSelectionAndExclusionIsRejectedWithoutLoadingTheListing(): void
+    {
+        $filtered = $this->createMock(FilteredCollection::class);
+        $filtered->expects(self::never())->method('getIds');
+
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('Select customer groups first.');
+        $this->selection($filtered)->getIds($this->request([]));
     }
 }

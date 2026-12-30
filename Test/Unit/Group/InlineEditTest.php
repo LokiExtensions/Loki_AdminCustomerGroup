@@ -18,7 +18,7 @@ class InlineEditTest extends TestCase
     public function testSavesChangedGroupsThroughTheSharedSaver(): void
     {
         $saver = $this->createMock(GroupSaver::class);
-        $saver->expects(self::once())->method('save')->with(5, 'Renamed', '3');
+        $saver->expects(self::once())->method('save')->with(5, 'Renamed', self::identicalTo('3'));
 
         $result = $this->edit($saver)->execute([5 => ['code' => 'Renamed', 'tax_class_id' => null]]);
 
@@ -95,7 +95,11 @@ class InlineEditTest extends TestCase
             throw new \RuntimeException('database secrets');
         });
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects(self::once())->method('error');
+        $logger->expects(self::once())->method('error')->with(
+            self::isType('string'),
+            self::callback(static fn (array $context): bool => $context['exception'] instanceof \RuntimeException
+                && $context['id'] === 8)
+        );
 
         $result = (new InlineEdit($repository, $this->createStub(GroupSaver::class), $logger))->execute([
             9 => ['code' => 'x', 'tax_class_id' => null],
@@ -119,5 +123,25 @@ class InlineEditTest extends TestCase
         });
 
         return new InlineEdit($repository, $saver, $this->createStub(LoggerInterface::class));
+    }
+
+    public function testAChangeThatKeepsEverythingAsItIsSavesNothing(): void
+    {
+        $saver = $this->createMock(GroupSaver::class);
+        $saver->expects(self::never())->method('save');
+
+        $result = $this->edit($saver)->execute([5 => ['code' => null, 'tax_class_id' => null]]);
+
+        self::assertSame(['messages' => [], 'error' => false], $result);
+    }
+
+    public function testThePaddedNameOfTheGuestGroupIsNotACompleteRename(): void
+    {
+        $saver = $this->createMock(GroupSaver::class);
+        $saver->expects(self::once())->method('save')->with(0, 'NOT LOGGED IN ', '3');
+
+        $result = $this->edit($saver)->execute([0 => ['code' => 'NOT LOGGED IN ', 'tax_class_id' => null]]);
+
+        self::assertFalse($result['error']);
     }
 }

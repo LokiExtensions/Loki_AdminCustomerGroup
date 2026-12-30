@@ -65,4 +65,12 @@ class TaxClassReportTest extends TestCase
 
         return $manager;
     }
+
+    public function testExactlyTheListedNumberOfIdsHasNoMoreSuffix(): void
+    {
+        $text = (new TaxClassReport())->listIds(range(1, 20));
+
+        self::assertStringEndsWith('#20', $text);
+        self::assertStringNotContainsString('more', $text);
+    }
 }

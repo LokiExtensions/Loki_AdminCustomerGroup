@@ -146,7 +146,7 @@ class GroupSaverTest extends TestCase
         $group->expects(self::once())->method('setExtensionAttributes')->with($extension);
         $this->repository->method('save')->willReturnArgument(0);
 
-        $this->saver()->save(5, 'VIP', 3, ['2', 1, '2']);
+        $this->saver()->save(5, 'VIP', 3, ['2', 2, 1]);
     }
 
     public function testExtensionAttributesAreCreatedWhenTheGroupHasNone(): void

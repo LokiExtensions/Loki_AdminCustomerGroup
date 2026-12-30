@@ -26,4 +26,29 @@ class SelectedIdsTest extends TestCase
             }
         }
     }
+
+    public function testAcceptsExactlyTheMaximumNumberOfGroups(): void
+    {
+        self::assertCount(10000, (new SelectedIds())->normalize(range(1, 10000)));
+    }
+
+    public function testRejectsMoreThanTheMaximumNumberOfGroups(): void
+    {
+        $this->expectException(LocalizedException::class);
+        (new SelectedIds())->normalize(range(1, 10001));
+    }
+
+    public function testAcceptsTheLargestUnsignedIdentifierOnly(): void
+    {
+        self::assertSame([4294967295], (new SelectedIds())->normalize(['4294967295']));
+
+        foreach (['4294967296', '9999999999', '10000000000', "5\n"] as $value) {
+            try {
+                (new SelectedIds())->normalize([$value]);
+                self::fail('Accepted ' . json_encode($value));
+            } catch (LocalizedException) {
+                self::assertTrue(true);
+            }
+        }
+    }
 }

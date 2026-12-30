@@ -54,4 +54,24 @@ class TaxClassMassActionTest extends TestCase
 
         return new TaxClassMassAction($urlFactory, $options);
     }
+
+    public function testSubActionsPostTheTaxClassAsAnInteger(): void
+    {
+        $posted = [];
+        $url = $this->createStub(Url::class);
+        $url->method('getUrl')->willReturnCallback(
+            static function (string $path, array $params) use (&$posted): string {
+                $posted[] = $params;
+                return $path;
+            }
+        );
+        $urlFactory = $this->createStub(UrlFactory::class);
+        $urlFactory->method('create')->willReturn($url);
+        $options = $this->createStub(CustomerTaxOptions::class);
+        $options->method('toOptionArray')->willReturn([['value' => '3', 'label' => 'Retail Customer']]);
+
+        (new TaxClassMassAction($urlFactory, $options))->getSubActions()[0]->getUrl();
+
+        self::assertSame([['tax_class_id' => 3]], $posted);
+    }
 }

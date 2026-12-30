@@ -64,4 +64,22 @@ class DuplicateNameTest extends TestCase
         $this->expectException(LocalizedException::class);
         (new DuplicateName())->generate('X', $taken);
     }
+
+    public function testCaseIsIgnoredForNonAsciiLettersToo(): void
+    {
+        $name = new DuplicateName();
+
+        self::assertSame('Copy of école (2)', $name->generate('école', ['COPY OF ÉCOLE']));
+        self::assertSame('Copy of ÉCOLE (2)', $name->generate('ÉCOLE', ['copy of école']));
+    }
+
+    public function testTheLastAllowedNumberIsStillUsed(): void
+    {
+        $taken = ['Copy of X'];
+        for ($attempt = 2; $attempt < DuplicateName::MAX_ATTEMPTS; $attempt++) {
+            $taken[] = 'Copy of X (' . $attempt . ')';
+        }
+
+        self::assertSame('Copy of X (' . DuplicateName::MAX_ATTEMPTS . ')', (new DuplicateName())->generate('X', $taken));
+    }
 }

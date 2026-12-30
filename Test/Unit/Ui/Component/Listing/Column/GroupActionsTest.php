@@ -89,4 +89,16 @@ class GroupActionsTest extends TestCase
             $groupManagement
         );
     }
+
+    public function testOtherPartsOfTheDataSourceSurvive(): void
+    {
+        $result = $this->createColumn(true, true)->prepareDataSource([
+            'data' => ['items' => [['customer_group_id' => 5, 'customer_group_code' => 'Wholesale', 'actions' => ['edit' => []]]]],
+            'config' => ['x' => 1],
+        ]);
+
+        self::assertSame(['x' => 1], $result['config']);
+        self::assertSame(['data', 'config'], array_keys($result));
+        self::assertSame(['data' => [], 'config' => ['x' => 1]], $this->createColumn(false)->prepareDataSource(['data' => [], 'config' => ['x' => 1]]));
+    }
 }

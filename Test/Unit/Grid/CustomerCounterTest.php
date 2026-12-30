@@ -28,7 +28,7 @@ class CustomerCounterTest extends TestCase
                 static fn (array $columns): bool => $columns[0] === 'group_id' && isset($columns[1])
             ))
             ->willReturnSelf();
-        $select->expects(self::once())->method('where')->with('group_id IN (?)', [3, 0, 7])->willReturnSelf();
+        $select->expects(self::once())->method('where')->with('group_id IN (?)', self::identicalTo([3, 0, 7]))->willReturnSelf();
         $select->expects(self::once())->method('group')->with('group_id')->willReturnSelf();
         $connection = $this->createMock(AdapterInterface::class);
         $connection->method('select')->willReturn($select);

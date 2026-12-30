@@ -72,4 +72,63 @@ class QueryParametersTest extends TestCase
         $result = (new QueryParameters())->normalize(['filters' => ['excluded_websites' => '', 'tax_class_id' => '']]);
         self::assertSame(['excluded_websites' => '', 'tax_class_id' => ''], $result['filters']);
     }
+
+    public function testAcceptsTheTextFilters(): void
+    {
+        $filters = ['placeholder' => 'x', 'customer_group_code' => 'vip'];
+
+        self::assertSame($filters, (new QueryParameters())->normalize(['filters' => $filters])['filters']);
+    }
+
+    public function testSearchAndFilterTextOfExactlyTheMaximumLengthIsAcceptedAndLongerIsRejected(): void
+    {
+        $parameters = new QueryParameters();
+        $long = str_repeat('a', 255);
+        self::assertSame($long, $parameters->normalize(['search' => $long])['search']);
+        self::assertSame(
+            $long,
+            $parameters->normalize(['filters' => ['customer_group_code' => $long]])['filters']['customer_group_code']
+        );
+
+        foreach ([['search' => $long . 'a'], ['filters' => ['customer_group_code' => $long . 'a']]] as $input) {
+            try {
+                $parameters->normalize($input);
+                self::fail('Accepted too long text.');
+            } catch (LocalizedException) {
+                self::assertTrue(true);
+            }
+        }
+    }
+
+    public function testNumericFiltersAcceptIntegersAndUpToTenDigits(): void
+    {
+        $parameters = new QueryParameters();
+        self::assertSame(
+            ['tax_class_id' => 5],
+            $parameters->normalize(['filters' => ['tax_class_id' => 5]])['filters']
+        );
+        self::assertSame(
+            ['excluded_websites' => '1234567890'],
+            $parameters->normalize(['filters' => ['excluded_websites' => '1234567890']])['filters']
+        );
+        self::assertSame(
+            ['customer_count' => ['from' => '1234567890', 'to' => '']],
+            $parameters->normalize(['filters' => ['customer_count' => ['from' => '1234567890', 'to' => '']]])['filters']
+        );
+
+        $this->expectException(LocalizedException::class);
+        $parameters->normalize(['filters' => ['excluded_websites' => '12345678901']]);
+    }
+
+    public function testRangeBoundsMustBeScalarValues(): void
+    {
+        foreach ([[1], [], true, null] as $bound) {
+            try {
+                (new QueryParameters())->normalize(['filters' => ['customer_count' => ['from' => $bound]]]);
+                self::fail('Accepted bound ' . json_encode($bound));
+            } catch (LocalizedException) {
+                self::assertTrue(true);
+            }
+        }
+    }
 }

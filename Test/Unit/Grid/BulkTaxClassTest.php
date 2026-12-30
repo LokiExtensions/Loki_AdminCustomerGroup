@@ -65,7 +65,11 @@ class BulkTaxClassTest extends TestCase
         $saver = $this->createStub(GroupSaver::class);
         $saver->method('save')->willThrowException(new \RuntimeException('secret'));
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects(self::once())->method('error');
+        $logger->expects(self::once())->method('error')->with(
+            self::isType('string'),
+            self::callback(static fn (array $context): bool => $context['exception'] instanceof \RuntimeException
+                && $context['id'] === 5)
+        );
         $bulk = new BulkTaxClass($this->repository([5 => 3]), $saver, $this->taxOptions(), $logger);
 
         $result = $bulk->execute([5], 4);
@@ -110,5 +114,45 @@ class BulkTaxClassTest extends TestCase
         ]);
 
         return $options;
+    }
+
+    public function testALabelObjectBecomesPlainTextInTheResult(): void
+    {
+        $options = $this->createStub(CustomerTaxOptions::class);
+        $options->method('toOptionArray')->willReturn([['value' => 3, 'label' => __('Retail Customer')]]);
+        $bulk = new BulkTaxClass(
+            $this->repository([]),
+            $this->createStub(GroupSaver::class),
+            $options,
+            $this->createStub(LoggerInterface::class)
+        );
+
+        self::assertSame('Retail Customer', $bulk->execute([], '3')['taxClass']);
+    }
+
+    public function testAnOptionWithoutValueIsNeverSelectedByAnEmptyRequest(): void
+    {
+        $options = $this->createStub(CustomerTaxOptions::class);
+        $options->method('toOptionArray')->willReturn([['value' => '', 'label' => '-- Please Select --']]);
+        $bulk = new BulkTaxClass(
+            $this->repository([]),
+            $this->createStub(GroupSaver::class),
+            $options,
+            $this->createStub(LoggerInterface::class)
+        );
+
+        $this->expectException(LocalizedException::class);
+        $bulk->execute([1], '');
+    }
+
+    public function testNothingChangedLeavesTheChangedListEmpty(): void
+    {
+        $saver = $this->createMock(GroupSaver::class);
+        $saver->expects(self::never())->method('save');
+
+        $result = $this->bulk($saver, [6 => 4])->execute([6], '4');
+
+        self::assertSame([], $result['changed']);
+        self::assertSame([6], $result['unchanged']);
     }
 }

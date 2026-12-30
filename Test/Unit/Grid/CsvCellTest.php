@@ -24,4 +24,12 @@ class CsvCellTest extends TestCase
             self::assertSame($value, $cell->sanitize($value));
         }
     }
+
+    public function testOnlyTheStartOfACellIsChecked(): void
+    {
+        $cell = new CsvCell();
+        foreach (['a=1', 'sum-of-groups', 'user@example.com', 'a+b', "a\tb", "line\nbreak"] as $value) {
+            self::assertSame($value, $cell->sanitize($value));
+        }
+    }
 }

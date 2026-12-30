@@ -28,13 +28,18 @@ class BulkDeleteTest extends TestCase
             }
         );
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects(self::once())->method('error');
+        $logger->expects(self::once())->method('error')->with(
+            self::isType('string'),
+            self::callback(static fn (array $context): bool => $context['exception'] instanceof \RuntimeException
+                && $context['id'] === 7)
+        );
         $result = (new BulkDelete($repository, $this->counter([6 => 4, 7 => 9, 8 => 1]), $logger))->execute([0, 6, 7, 8]);
         self::assertSame([6, 8], $result['deleted']);
         self::assertSame(5, $result['moved']);
         self::assertArrayHasKey(0, $result['rejected']);
         self::assertArrayHasKey(7, $result['rejected']);
-        self::assertStringNotContainsString('Private', (string)$result['rejected'][7]);
+        self::assertIsString($result['rejected'][7]);
+        self::assertStringNotContainsString('Private', $result['rejected'][7]);
     }
 
     public function testCountsAreReadOnceBeforeAnyDeletion(): void
@@ -65,5 +70,30 @@ class BulkDeleteTest extends TestCase
         $counter->method('countByGroup')->willReturn($counts);
 
         return $counter;
+    }
+
+    public function testReportsAnEmptyDeletedListWhenNothingCouldBeDeleted(): void
+    {
+        $repository = $this->createStub(GroupRepositoryInterface::class);
+        $repository->method('deleteById')->willThrowException(new StateException(__('Cannot delete group.')));
+
+        $result = (new BulkDelete($repository, $this->counter([4 => 2]), $this->createStub(LoggerInterface::class)))
+            ->execute([4]);
+
+        self::assertSame([], $result['deleted']);
+        self::assertSame(0, $result['moved']);
+        self::assertSame([4 => 'Cannot delete group.'], $result['rejected']);
+    }
+
+    public function testAGroupThatTheRepositoryReportsAsNotDeletedIsRejected(): void
+    {
+        $repository = $this->createStub(GroupRepositoryInterface::class);
+        $repository->method('deleteById')->willReturn(false);
+
+        $result = (new BulkDelete($repository, $this->counter([4 => 2]), $this->createStub(LoggerInterface::class)))
+            ->execute([4]);
+
+        self::assertSame([], $result['deleted']);
+        self::assertSame([4 => 'The customer group could not be deleted.'], $result['rejected']);
     }
 }

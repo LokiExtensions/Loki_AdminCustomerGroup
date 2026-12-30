@@ -18,17 +18,20 @@ class CollectionTest extends TestCase
 {
     private Mysql&MockObject $connection;
     private Select $select;
+    /** @var list<mixed> */
+    private array $quoted = [];
 
     protected function setUp(): void
     {
         $this->connection = $this->createMock(Mysql::class);
         $this->connection->method('select')->willReturnCallback(fn (): Select => $this->newSelect());
         $this->connection->method('quoteInto')->willReturnCallback(
-            static fn (string $text, mixed $value): string => str_replace(
-                '?',
-                is_array($value) ? implode(',', $value) : (string)$value,
-                $text
-            )
+            function (string $text, mixed $value): string {
+                if (is_array($value)) {
+                    $this->quoted[] = $value;
+                }
+                return str_replace('?', is_array($value) ? implode(',', $value) : (string)$value, $text);
+            }
         );
         $this->select = $this->newSelect();
         $this->select->from(['main_table' => 'customer_group'], ['customer_group_id', 'customer_group_code']);
@@ -110,6 +113,17 @@ class CollectionTest extends TestCase
         $collection = $this->collection(false, $filter);
 
         self::assertSame($collection, $collection->addFieldToFilter('excluded_websites', $condition));
+        self::assertSame([$expectedIds], $this->quoted);
+    }
+
+    public function testEqualsWinsOverInWhenBothAreGiven(): void
+    {
+        $filter = $this->createMock(Select::class);
+        $filter->expects(self::once())->method('where');
+
+        $this->collection(false, $filter)->addFieldToFilter('excluded_websites', ['eq' => '5', 'in' => ['6']]);
+
+        self::assertSame([[5]], $this->quoted);
     }
 
     public static function excludedWebsiteConditions(): array
@@ -171,6 +185,7 @@ class CollectionTest extends TestCase
 
         $this->afterLoad($this->collection(), $items);
 
+        self::assertSame([[1, 2, 3]], $this->quoted);
         self::assertSame('2,3', $items[0]->getData('excluded_websites'));
         self::assertSame('', $items[1]->getData('excluded_websites'));
         self::assertSame('1', $items[2]->getData('excluded_websites'));
@@ -208,15 +223,25 @@ class CollectionTest extends TestCase
         $collection = $this->collection(false, $select);
         (new \ReflectionProperty($collection, '_mainTable'))->setValue($collection, 'customer_group');
 
-        (new \ReflectionMethod($collection, '_initSelect'))->invoke($collection);
+        self::assertSame($collection, (new \ReflectionMethod($collection, '_initSelect'))->invoke($collection));
 
         $from = $select->getPart(Select::FROM);
+        self::assertSame('customer_group', $from['main_table']['tableName']);
+        self::assertSame('main_table', array_key_first($from));
+        $columns = [];
+        foreach ($select->getPart(Select::COLUMNS) as [, $column, $alias]) {
+            $columns[(string)$alias] = $column;
+        }
+        self::assertArrayHasKey('customer_count', $columns);
+        self::assertStringContainsString('COALESCE(customer_count_table.customer_count, 0)', (string)$columns['customer_count']);
         self::assertArrayHasKey('customer_count_table', $from);
         self::assertSame('left join', $from['customer_count_table']['joinType']);
         self::assertSame('customer_count_table.group_id = main_table.customer_group_id', $from['customer_count_table']['joinCondition']);
         $counts = $from['customer_count_table']['tableName'];
         self::assertInstanceOf(Select::class, $counts);
         self::assertSame(['group_id'], $counts->getPart(Select::GROUP));
+        $countColumns = $counts->getPart(Select::COLUMNS);
+        self::assertSame(['group_id', 'customer_count'], [$countColumns[0][1], $countColumns[1][2]]);
         self::assertSame('customer_entity', $counts->getPart(Select::FROM)['customer_entity']['tableName']);
         $filterMap = (new \ReflectionProperty($collection, '_map'))->getValue($collection);
         self::assertStringContainsString('customer_count_table.customer_count', (string)$filterMap['fields']['customer_count']);
@@ -250,8 +275,10 @@ class CollectionTest extends TestCase
         $property = new \ReflectionProperty($collection, '_items');
         $property->setValue($collection, $items);
         $events = new \ReflectionProperty($collection, '_eventManager');
-        $events->setValue($collection, $this->createStub(ManagerInterface::class));
+        $manager = $this->createMock(ManagerInterface::class);
+        $manager->expects(self::atLeastOnce())->method('dispatch')->with('core_collection_abstract_load_after');
+        $events->setValue($collection, $manager);
 
-        (new \ReflectionMethod($collection, '_afterLoad'))->invoke($collection);
+        self::assertSame($collection, (new \ReflectionMethod($collection, '_afterLoad'))->invoke($collection));
     }
 }

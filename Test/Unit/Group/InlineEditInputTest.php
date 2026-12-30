@@ -56,4 +56,30 @@ class InlineEditInputTest extends TestCase
             'overlong value' => [['5' => ['customer_group_code' => str_repeat('a', 256)]]],
         ];
     }
+
+    public function testAcceptsExactlyTheMaximumNumberOfItems(): void
+    {
+        $items = array_fill(1, InlineEditInput::MAX_ITEMS, ['customer_group_code' => 'x']);
+
+        self::assertCount(InlineEditInput::MAX_ITEMS, (new InlineEditInput())->parse($items));
+    }
+
+    public function testEveryItemIsParsedNotJustTheFirst(): void
+    {
+        $changes = (new InlineEditInput())->parse([
+            '5' => ['customer_group_code' => 'A'],
+            '6' => ['tax_class_id' => '3'],
+        ]);
+
+        self::assertSame([5 => ['code' => 'A', 'tax_class_id' => null], 6 => ['code' => null, 'tax_class_id' => '3']], $changes);
+    }
+
+    public function testTextOfExactlyTheMaximumLengthIsAcceptedAndLongerIsRejected(): void
+    {
+        $changes = (new InlineEditInput())->parse(['5' => ['customer_group_code' => str_repeat('a', 255)]]);
+        self::assertSame(str_repeat('a', 255), $changes[5]['code']);
+
+        $this->expectException(LocalizedException::class);
+        (new InlineEditInput())->parse(['5' => ['customer_group_code' => str_repeat('a', 256)]]);
+    }
 }

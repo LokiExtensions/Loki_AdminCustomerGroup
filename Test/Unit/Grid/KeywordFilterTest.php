@@ -30,4 +30,21 @@ class KeywordFilterTest extends TestCase
             new Filter(['value' => ['nested']])
         );
     }
+
+    public function testSearchTextOfExactlyTheMaximumLengthIsAccepted(): void
+    {
+        $collection = $this->createMock(AbstractDb::class);
+        $collection->expects(self::once())->method('addFieldToFilter');
+
+        (new KeywordFilter())->apply($collection, new Filter(['value' => str_repeat('a', 255)]));
+    }
+
+    public function testSearchTextBeyondTheMaximumLengthIsRejected(): void
+    {
+        $collection = $this->createMock(AbstractDb::class);
+        $collection->expects(self::never())->method('addFieldToFilter');
+
+        $this->expectException(LocalizedException::class);
+        (new KeywordFilter())->apply($collection, new Filter(['value' => str_repeat('a', 256)]));
+    }
 }
