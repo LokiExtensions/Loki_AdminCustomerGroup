@@ -82,4 +82,22 @@ class DuplicateNameTest extends TestCase
 
         self::assertSame('Copy of X (' . DuplicateName::MAX_ATTEMPTS . ')', (new DuplicateName())->generate('X', $taken));
     }
+
+    public function testCandidatesListEveryNameThatCanBeTriedInOrder(): void
+    {
+        $candidates = (new DuplicateName())->candidates('Wholesale');
+
+        self::assertCount(DuplicateName::MAX_ATTEMPTS, $candidates);
+        self::assertSame('Copy of Wholesale', $candidates[0]);
+        self::assertSame('Copy of Wholesale (2)', $candidates[1]);
+        self::assertSame('Copy of Wholesale (99)', $candidates[98]);
+        self::assertSame(array_unique($candidates), $candidates);
+    }
+
+    public function testNoCandidateExceedsTheGroupCodeLength(): void
+    {
+        foreach ((new DuplicateName())->candidates(str_repeat('日', 40)) as $candidate) {
+            self::assertLessThanOrEqual(32, mb_strlen($candidate));
+        }
+    }
 }

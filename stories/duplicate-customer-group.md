@@ -29,6 +29,13 @@
 **Then** the copy is named "Copy of X (2)", then "(3)" and so on  
 **And** the name never exceeds 32 characters: a long original name is shortened, the prefix and number are kept.
 
+### when-many-copies-exist
+
+**Given** a group that already has eleven copies, "Copy of X" to "Copy of X (11)"  
+**When** I duplicate it again  
+**Then** the copy is named "Copy of X (12)"  
+**And** when all 99 numbered names are taken, nothing is created and I am told that no unique name was found.
+
 ### when-duplicating-a-protected-group
 
 **Given** the NOT LOGGED IN group  

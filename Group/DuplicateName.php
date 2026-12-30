@@ -13,16 +13,30 @@ class DuplicateName
     public const MAX_ATTEMPTS = 99;
 
     /**
-     * The first of "Copy of X", "Copy of X (2)", "Copy of X (3)" ... that is not in $taken, ignoring case.
+     * "Copy of X", "Copy of X (2)", "Copy of X (3)" ... in the order they are tried.
      * The name X is shortened, never the prefix or the number, to stay within the group code length.
+     *
+     * @return string[]
+     */
+    public function candidates(string $source): array
+    {
+        $candidates = [];
+        for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
+            $candidates[] = $this->candidate($source, $attempt);
+        }
+
+        return $candidates;
+    }
+
+    /**
+     * The first candidate that is not in $taken, ignoring case.
      *
      * @param string[] $taken
      */
     public function generate(string $source, array $taken = []): string
     {
         $takenKeys = array_map(static fn (string $name): string => mb_strtolower($name), $taken);
-        for ($attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++) {
-            $candidate = $this->candidate($source, $attempt);
+        foreach ($this->candidates($source) as $candidate) {
             if (!in_array(mb_strtolower($candidate), $takenKeys, true)) {
                 return $candidate;
             }
