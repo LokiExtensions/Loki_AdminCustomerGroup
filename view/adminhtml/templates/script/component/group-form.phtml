@@ -5,6 +5,21 @@
     document.addEventListener('alpine:init', () => {
         Alpine.data('LokiAdminCustomerGroupForm', () => ({
             ...LokiAdminFormComponentType,
+            duplicateAction() {
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = this.duplicateUrl;
+                const fields = {form_key: window.FORM_KEY || '', id: this.item.id, open: '1'};
+                Object.entries(fields).forEach(([name, value]) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = value;
+                    form.appendChild(input);
+                });
+                document.body.appendChild(form);
+                form.submit();
+            },
             deleteAction() {
                 const button = this.$el;
                 if (!window.confirm(this.deleteConfirmationMessage)) {

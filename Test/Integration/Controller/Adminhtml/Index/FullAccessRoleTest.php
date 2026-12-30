@@ -15,7 +15,7 @@ class FullAccessRoleTest extends RoleControllerTestCase
 
     protected function allowedEndpoints(): array
     {
-        return ['index', 'edit', 'new', 'customers', 'export', 'massDelete', 'delete'];
+        return ['index', 'edit', 'new', 'customers', 'export', 'massDelete', 'delete', 'duplicate'];
     }
 
     public function testGridAndFormShowEveryControl(): void
@@ -33,5 +33,6 @@ class FullAccessRoleTest extends RoleControllerTestCase
         $body = (string)$this->getResponse()->getBody();
         self::assertStringContainsString('<span>Save Customer Group</span>', $body);
         self::assertStringContainsString('<span>Delete</span>', $body);
+        self::assertStringContainsString('<span>Duplicate</span>', $body);
     }
 }

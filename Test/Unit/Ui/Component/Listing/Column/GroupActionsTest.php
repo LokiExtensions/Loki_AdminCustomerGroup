@@ -19,15 +19,31 @@ class GroupActionsTest extends TestCase
 {
     public function testDeleteActionIsRemovedWithoutDeletePermission(): void
     {
-        $items = $this->prepare(false)['data']['items'];
+        $items = $this->prepare(false, false)['data']['items'];
         self::assertSame(['edit'], array_keys($items[0]['actions']));
         self::assertSame(['edit'], array_keys($items[1]['actions']));
     }
 
     public function testDeleteActionIsKeptWithDeletePermission(): void
     {
-        $items = $this->prepare(true)['data']['items'];
+        $items = $this->prepare(true, false)['data']['items'];
         self::assertSame(['edit', 'delete'], array_keys($items[1]['actions']));
+    }
+
+    public function testDuplicateActionFollowsTheSavePermissionAndPostsToTheModuleEndpoint(): void
+    {
+        $items = $this->prepare(false, true)['data']['items'];
+        self::assertSame(['edit', 'duplicate'], array_keys($items[1]['actions']));
+        self::assertSame(['edit', 'duplicate'], array_keys($items[0]['actions']));
+        self::assertTrue($items[1]['actions']['duplicate']['post']);
+        self::assertSame('http://example.test/loki_customer_group/index/duplicate?id=5', $items[1]['actions']['duplicate']['href']);
+        self::assertSame('Duplicate', (string)$items[1]['actions']['duplicate']['label']);
+    }
+
+    public function testActionsAreKeptInOrderWithBothPermissions(): void
+    {
+        $items = $this->prepare(true, true)['data']['items'];
+        self::assertSame(['edit', 'duplicate', 'delete'], array_keys($items[1]['actions']));
     }
 
     public function testDataSourceWithoutItemsIsReturnedUntouched(): void
@@ -35,25 +51,29 @@ class GroupActionsTest extends TestCase
         self::assertSame(['data' => []], $this->createColumn(false)->prepareDataSource(['data' => []]));
     }
 
-    private function prepare(bool $canDelete): array
+    private function prepare(bool $canDelete, bool $canSave): array
     {
-        return $this->createColumn($canDelete)->prepareDataSource(['data' => ['items' => [
+        return $this->createColumn($canDelete, $canSave)->prepareDataSource(['data' => ['items' => [
             ['customer_group_id' => 0, 'customer_group_code' => 'NOT LOGGED IN'],
             ['customer_group_id' => 5, 'customer_group_code' => 'Wholesale'],
         ]]]);
     }
 
-    private function createColumn(bool $canDelete): GroupActions
+    private function createColumn(bool $canDelete, bool $canSave = false): GroupActions
     {
         $context = $this->createStub(ContextInterface::class);
         $context->method('getProcessor')->willReturn($this->createStub(Processor::class));
         $urlBuilder = $this->createStub(UrlInterface::class);
-        $urlBuilder->method('getUrl')->willReturn('http://example.test/');
+        $urlBuilder->method('getUrl')->willReturnCallback(
+            static fn (string $path, array $params = []): string => 'http://example.test/' . $path
+                . ($params === [] ? '' : '?' . http_build_query($params))
+        );
         $escaper = $this->createStub(Escaper::class);
         $escaper->method('escapeHtml')->willReturnArgument(0);
         $authorization = $this->createMock(AuthorizationInterface::class);
         $authorization->method('isAllowed')->willReturnCallback(
-            static fn (string $resource): bool => $canDelete && $resource === Resources::DELETE
+            static fn (string $resource): bool => ($canDelete && $resource === Resources::DELETE)
+                || ($canSave && $resource === Resources::SAVE)
         );
         $groupManagement = $this->createStub(GroupManagementInterface::class);
         $groupManagement->method('isReadonly')->willReturnCallback(static fn ($id): bool => (int)$id === 0);

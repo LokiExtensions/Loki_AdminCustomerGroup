@@ -21,6 +21,7 @@ class GroupViewModel extends FormViewModel
             (string)($data['item']['code'] ?? ''),
             (string)($data['item']['id'] ?? '')
         );
+        $data['duplicateUrl'] = $this->urlFactory->create()->getUrl('loki_customer_group/index/duplicate');
         return $data;
     }
 }

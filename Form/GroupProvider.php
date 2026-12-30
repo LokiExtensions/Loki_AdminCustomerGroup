@@ -9,8 +9,8 @@ use Loki\AdminCustomerGroup\Acl\Resources;
 use Loki\AdminCustomerGroup\Grid\CustomerCounter;
 use Loki\AdminCustomerGroup\Grid\DefaultGroups;
 use Loki\AdminCustomerGroup\Grid\ReassignmentText;
-use Magento\Customer\Api\Data\GroupExtensionInterfaceFactory;
-use Magento\Customer\Api\Data\GroupInterfaceFactory;
+use Loki\AdminCustomerGroup\Group\ParsesGroupId;
+use Loki\AdminCustomerGroup\Group\GroupSaver;
 use Magento\Customer\Api\GroupExcludedWebsiteRepositoryInterface;
 use Magento\Customer\Api\GroupRepositoryInterface;
 use Magento\Customer\Model\GroupManagement;
@@ -24,16 +24,17 @@ use Magento\Tax\Model\TaxClass\Source\Customer as CustomerTaxOptions;
 
 class GroupProvider implements FormProviderInterface
 {
+    use ParsesGroupId;
+
     public function __construct(
         private readonly GroupRepositoryInterface $groupRepository,
-        private readonly GroupInterfaceFactory $groupFactory,
-        private readonly GroupExtensionInterfaceFactory $extensionFactory,
         private readonly GroupExcludedWebsiteRepositoryInterface $excludedWebsites,
         private readonly AuthorizationInterface $authorization,
         private readonly RequestInterface $request,
         private readonly FormBuilder $formBuilder,
         private readonly CustomerTaxOptions $taxOptions,
         private readonly WebsiteOptions $websiteOptions,
+        private readonly GroupSaver $groupSaver,
         private readonly TaxHelper $taxHelper,
         private readonly CustomerCounter $customerCounter,
         private readonly DefaultGroups $defaultGroups,
@@ -74,6 +75,13 @@ class GroupProvider implements FormProviderInterface
             ),
         ]));
         $form->addButton($this->formBuilder->createButton('closeAction', (string)__('Back'), id: 'back'));
+        if ($this->getRequestedId() !== null && $this->authorization->isAllowed(Resources::SAVE)) {
+            $form->addButton($this->formBuilder->createButton(
+                'duplicateAction',
+                (string)__('Duplicate'),
+                id: 'duplicate'
+            ));
+        }
         if ($this->getRequestedId() !== null && $this->getRequestedId() > 0) {
             $form->addButton($this->formBuilder->createButton('deleteAction', (string)__('Delete'), id: 'delete'));
         }
@@ -94,13 +102,7 @@ class GroupProvider implements FormProviderInterface
 
     public function validateId(mixed $value): int
     {
-        if ((!is_int($value) && !is_string($value))
-            || !preg_match('/^(0|[1-9][0-9]*)$/D', (string)$value)
-            || filter_var($value, FILTER_VALIDATE_INT) === false
-        ) {
-            throw new LocalizedException(__('Invalid customer group identifier.'));
-        }
-        return (int)$value;
+        return $this->parseGroupId($value);
     }
 
     public function getItem(int|string $identifier): DataObject
@@ -137,38 +139,12 @@ class GroupProvider implements FormProviderInterface
     {
         $this->authorize(Resources::SAVE);
         $id = $item->getId() === null ? null : $this->validateId($item->getId());
-        $group = $id === null ? $this->groupFactory->create() : $this->groupRepository->getById($id);
-        $code = $id === 0 ? $group->getCode() : $item->getData('code');
-        $trimmedCode = is_string($code) ? trim($code, " \f\n\r\t\v\x00") : '';
-        if ($trimmedCode === '' || mb_strlen($trimmedCode) > GroupManagement::GROUP_CODE_MAX_LENGTH) {
-            throw new LocalizedException(__(
-                'Enter a valid customer group name of at most %1 characters.',
-                GroupManagement::GROUP_CODE_MAX_LENGTH
-            ));
-        }
-        $taxClassId = $this->validateId($item->getData('tax_class_id'));
-        if ($taxClassId === 0) {
-            throw new LocalizedException(__('Select a customer tax class.'));
-        }
-        $websites = $item->getData('excluded_website_ids') ?? [];
-        if (!is_array($websites)) {
-            throw new LocalizedException(__('Invalid excluded websites.'));
-        }
-        $allowed = array_column($this->websiteOptions->toOptionArray(), 'value');
-        $ids = [];
-        foreach ($websites as $website) {
-            $websiteId = $this->validateId($website);
-            if (!in_array($websiteId, $allowed, true)) {
-                throw new LocalizedException(__('Invalid excluded website.'));
-            }
-            $ids[] = $websiteId;
-        }
-        $extension = $group->getExtensionAttributes() ?? $this->extensionFactory->create();
-        $extension->setExcludeWebsiteIds(array_values(array_unique($ids)));
-        $group->setExtensionAttributes($extension);
-        $group->setCode($trimmedCode);
-        $group->setTaxClassId($taxClassId);
-        $saved = $this->groupRepository->save($group);
+        $saved = $this->groupSaver->save(
+            $id,
+            $item->getData('code'),
+            $item->getData('tax_class_id'),
+            $item->getData('excluded_website_ids') ?? []
+        );
         $item->setId($saved->getId());
     }
 

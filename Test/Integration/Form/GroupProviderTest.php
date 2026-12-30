@@ -208,4 +208,39 @@ class GroupProviderTest extends TestCase
             ->getMessages(true)->getItems();
         self::assertSame('No customers had to be moved.', end($messages)->getText());
     }
+
+    public function testDuplicateButtonNeedsTheSavePermissionAndAnExistingGroup(): void
+    {
+        $request = Bootstrap::getObjectManager()->get(\Magento\Framework\App\RequestInterface::class);
+        $ids = static fn (GroupProvider $provider): array => array_map(
+            static fn ($button): string => (string)$button->getId(),
+            $provider->getForm()->getButtons()
+        );
+
+        $request->setParam('id', 1);
+        self::assertContains('duplicate', $ids($this->getProvider()));
+        self::assertNotContains('duplicate', $ids($this->getProvider([Resources::VIEW, Resources::DELETE])));
+        $request->setParam('id', 0);
+        self::assertContains('duplicate', $ids($this->getProvider()));
+        $request->setParam('id', null);
+        self::assertNotContains('duplicate', $ids($this->getProvider()));
+    }
+
+    public function testSaverKeepsExclusionsWhenOnlyNameAndTaxClassChange(): void
+    {
+        $provider = $this->getProvider();
+        $item = new DataObject([
+            'code' => 'Loki keep exclusions',
+            'tax_class_id' => 3,
+            'excluded_website_ids' => [1],
+        ]);
+        $provider->saveItem($item);
+        $id = (int)$item->getId();
+        $saver = Bootstrap::getObjectManager()->get(\Loki\AdminCustomerGroup\Group\GroupSaver::class);
+
+        $saver->save($id, 'Loki kept exclusions', 3);
+
+        self::assertSame('Loki kept exclusions', $provider->getItem($id)->getData('code'));
+        self::assertEquals([1], $provider->getItem($id)->getData('excluded_website_ids'));
+    }
 }

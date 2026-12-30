@@ -11,6 +11,8 @@ use Loki\AdminCustomerGroup\Component\Form\GroupViewModel;
 use Loki\Components\Component\ComponentInterface;
 use Loki\Components\Util\JsPropertyResolver;
 use Magento\Framework\DataObject;
+use Magento\Framework\Url;
+use Magento\Framework\UrlFactory;
 use Magento\Framework\View\Element\Template;
 use PHPUnit\Framework\TestCase;
 
@@ -35,6 +37,7 @@ class GroupViewModelTest extends TestCase
         $resolver = $this->createStub(ItemResolver::class);
         $resolver->method('resolve')->willReturn(new DataObject(['id' => 42, 'code' => 'Wholesale <West>']));
         (new \ReflectionProperty(FormViewModel::class, 'itemResolver'))->setValue($viewModel, $resolver);
+        $this->setUrlFactory($viewModel);
 
         $data = $viewModel->getJsData();
 
@@ -45,6 +48,10 @@ class GroupViewModelTest extends TestCase
             $data['deleteConfirmationMessage']
         );
         $this->assertSame(['id' => 42, 'code' => 'Wholesale <West>'], $data['item']);
+        $this->assertSame(
+            'https://example.test/admin/loki_customer_group/index/duplicate/key/abc/',
+            $data['duplicateUrl']
+        );
     }
 
     public function testProviderConfirmationReplacesTheFallbackAndStaysOutOfTheItem(): void
@@ -69,10 +76,21 @@ class GroupViewModelTest extends TestCase
             'delete_confirmation' => 'Delete? 3 customers will be reassigned.',
         ]));
         (new \ReflectionProperty(FormViewModel::class, 'itemResolver'))->setValue($viewModel, $resolver);
+        $this->setUrlFactory($viewModel);
 
         $data = $viewModel->getJsData();
 
         $this->assertSame('Delete? 3 customers will be reassigned.', $data['deleteConfirmationMessage']);
         $this->assertSame(['id' => 42, 'code' => 'Wholesale'], $data['item']);
+    }
+
+    private function setUrlFactory(GroupViewModel $viewModel): void
+    {
+        $url = $this->createStub(Url::class);
+        $url->method('getUrl')->with('loki_customer_group/index/duplicate')
+            ->willReturn('https://example.test/admin/loki_customer_group/index/duplicate/key/abc/');
+        $factory = $this->createStub(UrlFactory::class);
+        $factory->method('create')->willReturn($url);
+        (new \ReflectionProperty(FormViewModel::class, 'urlFactory'))->setValue($viewModel, $factory);
     }
 }

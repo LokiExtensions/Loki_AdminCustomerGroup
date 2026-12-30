@@ -18,7 +18,7 @@ class GroupActions extends CoreGroupActions
     public function __construct(
         ContextInterface $context,
         UiComponentFactory $uiComponentFactory,
-        UrlInterface $urlBuilder,
+        private readonly UrlInterface $urlBuilder,
         Escaper $escaper,
         private readonly AuthorizationInterface $authorization,
         array $components = [],
@@ -31,13 +31,37 @@ class GroupActions extends CoreGroupActions
     public function prepareDataSource(array $dataSource): array
     {
         $dataSource = parent::prepareDataSource($dataSource);
-        if ($this->authorization->isAllowed(Resources::DELETE) || !isset($dataSource['data']['items'])) {
+        if (!isset($dataSource['data']['items'])) {
             return $dataSource;
         }
+        $canSave = $this->authorization->isAllowed(Resources::SAVE);
+        $canDelete = $this->authorization->isAllowed(Resources::DELETE);
         $name = (string)$this->getData('name');
         foreach ($dataSource['data']['items'] as &$item) {
-            unset($item[$name]['delete']);
+            if (!isset($item[$name])) {
+                continue;
+            }
+            $actions = [];
+            foreach ($item[$name] as $code => $action) {
+                if ($code === 'delete' && !$canDelete) {
+                    continue;
+                }
+                $actions[$code] = $action;
+                if ($code === 'edit' && $canSave) {
+                    $actions['duplicate'] = $this->getDuplicateAction((int)$item['customer_group_id']);
+                }
+            }
+            $item[$name] = $actions;
         }
         return $dataSource;
+    }
+
+    private function getDuplicateAction(int $id): array
+    {
+        return [
+            'href' => $this->urlBuilder->getUrl('loki_customer_group/index/duplicate', ['id' => $id]),
+            'label' => __('Duplicate'),
+            'post' => true,
+        ];
     }
 }

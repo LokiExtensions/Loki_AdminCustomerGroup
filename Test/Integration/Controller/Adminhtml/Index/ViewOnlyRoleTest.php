@@ -27,6 +27,7 @@ class ViewOnlyRoleTest extends RoleControllerTestCase
         self::assertStringNotContainsString('Add New Customer Group', $body);
         self::assertStringNotContainsString('loki_customer_group/index/massDelete', $body);
         self::assertStringNotContainsString('loki_customer_group/index/delete', $body);
+        self::assertStringNotContainsString('loki_customer_group/index/duplicate', $body);
     }
 
     public function testFormHidesSaveAndDelete(): void
@@ -37,5 +38,6 @@ class ViewOnlyRoleTest extends RoleControllerTestCase
         self::assertStringContainsString('Group Information', $body);
         self::assertStringNotContainsString('<span>Save Customer Group</span>', $body);
         self::assertStringNotContainsString('<span>Delete</span>', $body);
+        self::assertStringNotContainsString('<span>Duplicate</span>', $body);
     }
 }

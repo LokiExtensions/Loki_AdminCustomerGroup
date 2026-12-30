@@ -15,7 +15,7 @@ class ViewAndSaveRoleTest extends RoleControllerTestCase
 
     protected function allowedEndpoints(): array
     {
-        return ['index', 'edit', 'new', 'export'];
+        return ['index', 'edit', 'new', 'export', 'duplicate'];
     }
 
     public function testFormShowsSaveButNotDelete(): void
@@ -23,6 +23,7 @@ class ViewAndSaveRoleTest extends RoleControllerTestCase
         $this->dispatch('backend/loki_customer_group/index/edit/id/1');
         $body = (string)$this->getResponse()->getBody();
         self::assertStringContainsString('<span>Save Customer Group</span>', $body);
+        self::assertStringContainsString('<span>Duplicate</span>', $body);
         self::assertStringNotContainsString('<span>Delete</span>', $body);
     }
 
@@ -31,6 +32,7 @@ class ViewAndSaveRoleTest extends RoleControllerTestCase
         $this->dispatch('backend/loki_customer_group/index/index');
         $body = (string)$this->getResponse()->getBody();
         self::assertStringContainsString('Add New Customer Group', $body);
+        self::assertStringContainsString('loki_customer_group/index/duplicate', $body);
         self::assertStringNotContainsString('loki_customer_group/index/massDelete', $body);
         self::assertStringNotContainsString('loki_customer_group/index/delete', $body);
     }

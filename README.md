@@ -23,6 +23,7 @@ An alternative customer-group management interface at **Customers > Customer Gro
 - A **Customers** column with the number of customers per group: sortable, filterable by range, included in the export and linking to the customer grid filtered on that group.
 - An **Excluded Website(s)** column with a website filter and in the export. It is not sortable: a group can exclude several websites.
 - Confirmed bulk deletion of selected groups, with partial success and individual rejection messages for groups Magento does not allow deleting.
+- **Duplicate** a group from the row actions or the form: the copy gets the tax class and excluded websites of the original and the name "Copy of X" ("Copy of X (2)" when taken; the original name is shortened to stay within 32 characters). The form button copies the stored group, not unsaved changes. NOT LOGGED IN can be copied; the copy is a normal group.
 - **Delete impact**: the confirmation of a single and of a bulk deletion states how many customers will be reassigned to the default group and names it; with *select all* (also across pages and with exclusions) the number covers the whole filtered set, without the protected groups. The result messages state how many customers were moved. Over 1000 filtered groups the bulk confirmation falls back to a text without a number.
 
 The module defines `loki_customer_group_listing`, reusing Magento's customer-group collection and the shared listing infrastructure. It retains the core `customer_group_listing` bookmark namespace. Keyword search, export and bulk deletion are module-specific additions, not capabilities supplied by the core listing.
@@ -46,7 +47,7 @@ The module adds three resources under **Customers > Customer Groups** in the rol
 | Resource | Allows |
 |---|---|
 | `Loki_AdminCustomerGroup::group_view` | Menu item, grid, search, filters, form (read-only) and CSV export |
-| `Loki_AdminCustomerGroup::group_save` | Create and save groups |
+| `Loki_AdminCustomerGroup::group_save` | Create, save and duplicate groups |
 | `Loki_AdminCustomerGroup::group_delete` | Delete a group from the form or the grid and bulk delete |
 
 Save and delete need the view resource as well. The Loki grid and form hide buttons and actions that the administrator may not use; the server checks every request independently. Write requests also require a valid admin form key.
