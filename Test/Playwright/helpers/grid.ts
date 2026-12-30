@@ -101,3 +101,10 @@ export async function coreTotal(page: Page, namespace: string): Promise<number> 
     const text = await coreGrid(page, namespace).locator('.admin__control-support-text').first().innerText();
     return Number((text.match(/(\d+)/) || ['0', '0'])[1]);
 }
+
+export async function showAllCoreRows(page: Page, namespace: string): Promise<void> {
+    const wrap = coreGrid(page, namespace);
+    await wrap.locator('.selectmenu .action-toggle, .selectmenu .selectmenu-toggle').first().click();
+    await wrap.locator('.selectmenu-items').getByText('200', {exact: true}).click();
+    await waitForCoreGrid(page, namespace);
+}
