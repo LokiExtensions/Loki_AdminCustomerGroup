@@ -16,6 +16,10 @@ export type GroupData = {
     websites: {id: string; code: string; name: string}[];
     read: () => GroupRow[];
     readExclusions: () => {groupId: string; websiteId: string}[];
+    addCustomers: (groupId: string, count: number) => string[];
+    readCustomers: () => {email: string; groupId: string}[];
+    seedFormulaTaxClass: () => {groupId: string; groupName: string; taxClassName: string};
+    findGroups: (namePrefix: string) => {id: string; name: string; taxClassId: string}[];
 };
 
 function assertDisposable(): void {
@@ -27,6 +31,10 @@ function assertDisposable(): void {
 
 function rows(output: string): string[][] {
     return output.split('\n').filter(line => /^\d+\t/.test(line)).map(line => line.split('\t'));
+}
+
+function tabRows(output: string): string[][] {
+    return output.split('\n').filter(line => /\t/.test(line) && !/^(email|customer_group_id)\t/.test(line)).map(line => line.split('\t'));
 }
 
 export const test = base.extend<AdminFixture>({
@@ -52,6 +60,10 @@ export const test = base.extend<AdminFixture>({
         const read = () => rows(run('query')).map(([id, name, taxClassId, taxClassName]) => ({
             id, name, taxClassId, taxClassName,
         }));
+        const extras = (action: string, ...args: string[]) => magento(
+            'env', 'LOKI_CUSTOMER_GROUP_DISPOSABLE=1', 'bash',
+            'vendor/loki/magento2-admin-customer-group/Test/Playwright/fixtures/extras.sh', action, marker, ...args
+        );
         try {
             run('seed');
             const groups = read();
@@ -65,9 +77,28 @@ export const test = base.extend<AdminFixture>({
             const readExclusions = () => rows(run('exclusions')).map(([groupId, websiteId]) => ({
                 groupId, websiteId,
             }));
-            await use({marker, groups, taxClasses, websites, read, readExclusions});
+            const addCustomers = (groupId: string, count: number) => {
+                extras('customers-seed', groupId, String(count));
+                return Array.from({length: count}, (_, index) => `${marker}-g${groupId}-${index + 1}@example.invalid`);
+            };
+            const readCustomers = () => tabRows(extras('customers-query')).map(([email, groupId]) => ({email, groupId}));
+            const seedFormulaTaxClass = () => {
+                extras('formula-seed');
+                const [groupId, groupName, taxClassName] = tabRows(extras('formula-query'))[0];
+                return {groupId, groupName, taxClassName};
+            };
+            const findGroups = (namePrefix: string) => rows(extras('groups-by-name', namePrefix))
+                .map(([id, name, taxClassId]) => ({id, name, taxClassId}));
+            await use({
+                marker, groups, taxClasses, websites, read, readExclusions,
+                addCustomers, readCustomers, seedFormulaTaxClass, findGroups,
+            });
         } finally {
-            run('cleanup');
+            try {
+                extras('cleanup-all');
+            } finally {
+                run('cleanup');
+            }
         }
     },
     page: async ({page, isolatedAdmin}, use) => {

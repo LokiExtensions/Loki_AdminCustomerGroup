@@ -4,13 +4,22 @@ import {randomUUID} from 'node:crypto';
 
 export const adminPath = process.env.MAGENTO_BACKEND_FRONTNAME || process.env.ADMIN_PATH || 'admin';
 
-export async function adminLogin(page: Page, credentials: {username: string; password: string}): Promise<void> {
+export async function adminLogin(
+    page: Page,
+    credentials: {username: string; password: string},
+    options: {dashboard: boolean} = {dashboard: true}
+): Promise<void> {
     const {username, password} = credentials;
     await page.goto(`/${adminPath}/`);
     await page.locator('input[name="login[username]"]').fill(username);
     await page.locator('input[name="login[password]"]').fill(password);
     await page.getByRole('button', {name: /sign in/i}).click();
-    await expect(page.getByRole('heading', {name: 'Dashboard', exact: true})).toBeVisible({timeout: 60_000});
+    if (options.dashboard) {
+        await expect(page.getByRole('heading', {name: 'Dashboard', exact: true})).toBeVisible({timeout: 60_000});
+        return;
+    }
+    await expect(page.locator('input[name="login[username]"]')).toHaveCount(0, {timeout: 60_000});
+    await page.waitForLoadState('load');
 }
 
 export function magento(...args: string[]): string {
@@ -32,9 +41,9 @@ export async function gotoMenuLink(page: Page, routePart: string): Promise<void>
     await page.goto(href!);
 }
 
-export type LimitedPermission = 'view' | 'save' | 'delete' | 'customers';
+export type LimitedPermission = 'view' | 'save' | 'delete' | 'customers' | 'components';
 
-export function seedLimitedAdmin(permissions: LimitedPermission[]): {
+export function seedLimitedAdmin(permissions: LimitedPermission[], withComponents = true): {
     username: string;
     password: string;
     cleanup: () => void;
@@ -43,6 +52,6 @@ export function seedLimitedAdmin(permissions: LimitedPermission[]): {
     const password = `Aa1!${randomUUID()}`;
     const script = 'vendor/loki/magento2-admin-customer-group/Test/Playwright/fixtures/limited-admin.sh';
     const run = (...args: string[]) => magento('env', 'LOKI_CUSTOMER_GROUP_DISPOSABLE=1', 'bash', script, ...args);
-    run('seed', username, password, permissions.join(','));
+    run('seed', username, password, [...permissions, ...(withComponents ? ['components'] : [])].join(','));
     return {username, password, cleanup: () => { run('cleanup', username); }};
 }

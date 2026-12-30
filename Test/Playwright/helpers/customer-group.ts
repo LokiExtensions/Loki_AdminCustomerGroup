@@ -76,3 +76,57 @@ export async function fillName(page: Page, name: string): Promise<void> {
 export async function nextPage(page: Page): Promise<void> {
     await lokiUpdate(page, () => lokiGrid(page).getByTitle('Next Page').click());
 }
+
+export const COLUMNS = {id: 1, name: 2, tax: 3, customers: 4, websites: 5, actions: 6} as const;
+
+export function cell(page: Page, id: string, column: keyof typeof COLUMNS): Locator {
+    return groupRow(page, id).locator('td').nth(COLUMNS[column]);
+}
+
+export function rowCheckbox(page: Page, id: string): Locator {
+    return lokiGrid(page).getByRole('checkbox', {name: `Select record ${id}`, exact: true});
+}
+
+export async function selectRows(page: Page, ids: string[]): Promise<void> {
+    for (const id of ids) {
+        await rowCheckbox(page, id).check();
+    }
+}
+
+export async function openBulkMenu(page: Page): Promise<void> {
+    const toggle = lokiGrid(page).getByRole('button', {name: 'Bulk actions', exact: true});
+    if (await toggle.getAttribute('aria-expanded') !== 'true') {
+        await toggle.click();
+    }
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
+export function bulkMenu(page: Page): Locator {
+    return lokiGrid(page).locator('[data-role="mass-actions"]');
+}
+
+export async function chooseBulkAction(page: Page, label: string, parent?: string): Promise<void> {
+    await openBulkMenu(page);
+    if (parent) {
+        await bulkMenu(page).getByRole('button', {name: parent, exact: true}).click();
+    }
+    await bulkMenu(page).getByRole('button', {name: label, exact: true}).click();
+}
+
+export async function selectAllAcrossPages(page: Page): Promise<void> {
+    await lokiGrid(page).getByRole('button', {name: 'Selection options', exact: true}).click();
+    await lokiGrid(page).getByRole('button', {name: 'Select All', exact: true}).click();
+}
+
+export function answerDialogs(page: Page, accept: boolean): string[] {
+    const messages: string[] = [];
+    page.on('dialog', async dialog => {
+        messages.push(dialog.message());
+        await (accept ? dialog.accept() : dialog.dismiss());
+    });
+    return messages;
+}
+
+export function anyMessage(page: Page, text: string | RegExp): Locator {
+    return page.getByText(text).filter({visible: true}).first();
+}

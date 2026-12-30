@@ -45,6 +45,7 @@ $known = [
     'save' => 'Loki_AdminCustomerGroup::group_save',
     'delete' => 'Loki_AdminCustomerGroup::group_delete',
     'customers' => 'Magento_Customer::manage',
+    'components' => 'Loki_Components::index',
 ];
 if ($password === '' || array_diff($permissions, array_keys($known))) {
     fwrite(STDERR, "Permissions must be a comma separated list of: " . implode(', ', array_keys($known)) . "\n");

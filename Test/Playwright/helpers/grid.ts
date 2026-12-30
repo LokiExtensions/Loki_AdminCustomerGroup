@@ -65,14 +65,14 @@ export async function lokiSearch(page: Page, keyword: string): Promise<void> {
 
 export async function lokiSort(page: Page, column: string, direction: 'ASC' | 'DESC'): Promise<void> {
     const header = lokiGrid(page).locator(`th[data-column="${column}"]`);
+    const wanted = direction === 'ASC' ? 'ascending' : 'descending';
     for (let i = 0; i < 2; i++) {
-        const className = await header.getAttribute('class') || '';
-        if ((direction === 'ASC' && className.includes('_ascend')) || (direction === 'DESC' && className.includes('_descend'))) {
+        if (await header.getAttribute('aria-sort') === wanted) {
             return;
         }
-        await lokiUpdate(page, () => header.click());
+        await lokiUpdate(page, () => header.getByRole('button').click());
     }
-    await expect(header).toHaveClass(direction === 'ASC' ? /_ascend/ : /_descend/);
+    await expect(header).toHaveAttribute('aria-sort', wanted);
 }
 
 export function coreGrid(page: Page, namespace: string): Locator {
