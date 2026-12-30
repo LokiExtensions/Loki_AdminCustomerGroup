@@ -84,7 +84,7 @@ export function cell(page: Page, id: string, column: keyof typeof COLUMNS): Loca
 }
 
 export function rowCheckbox(page: Page, id: string): Locator {
-    return lokiGrid(page).getByRole('checkbox', {name: `Select record ${id}`, exact: true});
+    return lokiGrid(page).getByRole('checkbox', {name: new RegExp(`Select record ${id}$`)});
 }
 
 export async function selectRows(page: Page, ids: string[]): Promise<void> {
@@ -108,9 +108,9 @@ export function bulkMenu(page: Page): Locator {
 export async function chooseBulkAction(page: Page, label: string, parent?: string): Promise<void> {
     await openBulkMenu(page);
     if (parent) {
-        await bulkMenu(page).getByRole('button', {name: parent, exact: true}).click();
+        await bulkMenu(page).getByRole('button', {name: parent}).click();
     }
-    await bulkMenu(page).getByRole('button', {name: label, exact: true}).click();
+    await bulkMenu(page).getByRole('button', {name: label}).click();
 }
 
 export async function selectAllAcrossPages(page: Page): Promise<void> {

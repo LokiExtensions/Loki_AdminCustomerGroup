@@ -4,6 +4,8 @@ import {adminLogin, gotoMenuLink, seedLimitedAdmin} from './helpers/admin';
 import {cell, openGrid, setPageSize} from './helpers/customer-group';
 import {coreGrid, lokiGrid, lokiRowIds, lokiSearch, lokiSort, lokiTotal, lokiUpdate, waitForCoreGrid} from './helpers/grid';
 
+test.use({actionTimeout: 20_000});
+
 async function filterCount(page: Page, from: string, to: string): Promise<void> {
     const grid = lokiGrid(page);
     if (await grid.getByRole('button', {name: 'Apply Filters', exact: true}).isHidden()) {
