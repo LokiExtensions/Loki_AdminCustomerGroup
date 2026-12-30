@@ -6,7 +6,7 @@ namespace Loki\AdminCustomerGroup\Test\Unit\Group;
 
 use Loki\AdminCustomerGroup\Form\WebsiteOptions;
 use Loki\AdminCustomerGroup\Group\GroupSaver;
-use Magento\Customer\Api\Data\GroupExtensionInterface;
+use Loki\AdminCustomerGroup\Test\Unit\Support\GroupExtensionDouble;
 use Magento\Customer\Api\Data\GroupExtensionInterfaceFactory;
 use Magento\Customer\Api\Data\GroupInterface;
 use Magento\Customer\Api\Data\GroupInterfaceFactory;
@@ -137,30 +137,32 @@ class GroupSaverTest extends TestCase
 
     public function testExcludedWebsitesAreStoredOnTheExistingExtensionAttributes(): void
     {
-        $extension = $this->createMock(GroupExtensionInterface::class);
+        $extension = new GroupExtensionDouble([9]);
         $group = $this->createMock(GroupInterface::class);
         $group->method('getExtensionAttributes')->willReturn($extension);
         $this->repository->method('getById')->willReturn($group);
         $this->extensionFactory->expects(self::never())->method('create');
-        $extension->expects(self::once())->method('setExcludeWebsiteIds')->with([2, 1]);
         $group->expects(self::once())->method('setExtensionAttributes')->with($extension);
         $this->repository->method('save')->willReturnArgument(0);
 
         $this->saver()->save(5, 'VIP', 3, ['2', 2, 1]);
+
+        self::assertSame([2, 1], $extension->excludeWebsiteIds);
     }
 
     public function testExtensionAttributesAreCreatedWhenTheGroupHasNone(): void
     {
-        $extension = $this->createMock(GroupExtensionInterface::class);
+        $extension = new GroupExtensionDouble();
         $group = $this->createMock(GroupInterface::class);
         $group->method('getExtensionAttributes')->willReturn(null);
         $this->groupFactory->method('create')->willReturn($group);
         $this->extensionFactory->expects(self::once())->method('create')->willReturn($extension);
-        $extension->expects(self::once())->method('setExcludeWebsiteIds')->with([]);
         $group->expects(self::once())->method('setExtensionAttributes')->with($extension);
         $this->repository->method('save')->willReturnArgument(0);
 
         $this->saver()->save(null, 'VIP', 3, []);
+
+        self::assertSame([], $extension->excludeWebsiteIds);
     }
 
     public function testNullWebsitesLeaveTheExclusionsAlone(): void
@@ -179,13 +181,16 @@ class GroupSaverTest extends TestCase
     public function testInvalidWebsitesAreRejectedBeforeSaving(mixed $websites): void
     {
         $this->groupFactory->method('create')->willReturn($this->createMock(GroupInterface::class));
-        $extension = $this->createMock(GroupExtensionInterface::class);
-        $extension->expects(self::never())->method('setExcludeWebsiteIds');
+        $extension = new GroupExtensionDouble();
         $this->extensionFactory->method('create')->willReturn($extension);
         $this->repository->expects(self::never())->method('save');
 
-        $this->expectException(LocalizedException::class);
-        $this->saver()->save(null, 'VIP', 3, $websites);
+        try {
+            $this->saver()->save(null, 'VIP', 3, $websites);
+            self::fail('Invalid excluded websites were accepted.');
+        } catch (LocalizedException) {
+            self::assertNull($extension->excludeWebsiteIds);
+        }
     }
 
     public static function invalidWebsites(): array

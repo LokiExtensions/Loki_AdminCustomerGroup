@@ -7,7 +7,7 @@ namespace Loki\AdminCustomerGroup\Test\Unit\Group;
 use Loki\AdminCustomerGroup\Group\DuplicateName;
 use Loki\AdminCustomerGroup\Group\GroupDuplicator;
 use Loki\AdminCustomerGroup\Group\GroupSaver;
-use Magento\Customer\Api\Data\GroupExtensionInterface;
+use Loki\AdminCustomerGroup\Test\Unit\Support\GroupExtensionDouble;
 use Magento\Customer\Api\Data\GroupInterface;
 use Magento\Customer\Api\GroupRepositoryInterface;
 use Magento\Framework\Exception\State\InvalidTransitionException;
@@ -89,8 +89,7 @@ class GroupDuplicatorTest extends TestCase
 
     private function repository(int $id, string $code, int $taxClass, array $websites): GroupRepositoryInterface
     {
-        $extension = $this->createStub(GroupExtensionInterface::class);
-        $extension->method('getExcludeWebsiteIds')->willReturn($websites);
+        $extension = new GroupExtensionDouble($websites);
         $group = $this->createStub(GroupInterface::class);
         $group->method('getCode')->willReturn($code);
         $group->method('getTaxClassId')->willReturn($taxClass);
