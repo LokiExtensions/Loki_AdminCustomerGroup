@@ -11,6 +11,7 @@
         "loki/magento2-admin-components": "^1.4.0",
         "loki/magento2-components": "^2.11.0",
         "magento/framework": "^102.0 | ^103.0",
+        "magento/module-authorization": "^100.4",
         "magento/module-backend": "^101.0 | ^102.0",
         "magento/module-customer": "^103.0",
         "magento/module-store": "^101.1",
@@ -24,7 +25,6 @@
         "ext-json": "*",
         "giorgiosironi/eris": "^1.0",
         "loki/magento2-functional-tests": "@dev",
-        "magento/module-authorization": "^100.4",
         "magento/module-user": "^101.2",
         "phpunit/phpunit": "^10.5",
         "yireo/magento2-integration-test-helper": "~0.0"
