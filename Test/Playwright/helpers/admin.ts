@@ -1,5 +1,6 @@
 import {expect, Page} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
 
 export const adminPath = process.env.MAGENTO_BACKEND_FRONTNAME || process.env.ADMIN_PATH || 'admin';
 
@@ -29,4 +30,19 @@ export async function gotoMenuLink(page: Page, routePart: string): Promise<void>
     const href = await page.locator(`a[href*="/${routePart}"]`).first().getAttribute('href');
     expect(href).toBeTruthy();
     await page.goto(href!);
+}
+
+export type LimitedPermission = 'view' | 'save' | 'delete' | 'customers';
+
+export function seedLimitedAdmin(permissions: LimitedPermission[]): {
+    username: string;
+    password: string;
+    cleanup: () => void;
+} {
+    const username = `lokiqa${randomUUID().replace(/-/g, '').slice(0, 24)}`;
+    const password = `Aa1!${randomUUID()}`;
+    const script = 'vendor/loki/magento2-admin-customer-group/Test/Playwright/fixtures/limited-admin.sh';
+    const run = (...args: string[]) => magento('env', 'LOKI_CUSTOMER_GROUP_DISPOSABLE=1', 'bash', script, ...args);
+    run('seed', username, password, permissions.join(','));
+    return {username, password, cleanup: () => { run('cleanup', username); }};
 }
