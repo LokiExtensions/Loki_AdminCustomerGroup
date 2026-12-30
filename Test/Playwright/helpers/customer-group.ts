@@ -177,3 +177,17 @@ export function excludeWebsites(groupIds: string[], websiteId: string): void {
     sql('INSERT INTO customer_group_excluded_website (customer_group_id, website_id) VALUES '
         + groupIds.map(id => `(${Number(id)}, ${Number(websiteId)})`).join(','));
 }
+
+export function dialogControl(page: Page): {messages: string[]; accept: boolean} {
+    const control = {messages: [] as string[], accept: false};
+    page.on('dialog', async dialog => {
+        control.messages.push(dialog.message());
+        await (control.accept ? dialog.accept() : dialog.dismiss());
+    });
+    return control;
+}
+
+export async function deselectAllRows(page: Page): Promise<void> {
+    await lokiGrid(page).getByRole('button', {name: 'Selection options', exact: true}).click();
+    await lokiGrid(page).getByRole('button', {name: 'Deselect All', exact: true}).click();
+}
