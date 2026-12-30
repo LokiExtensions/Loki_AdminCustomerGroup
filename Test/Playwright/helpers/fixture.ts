@@ -1,7 +1,7 @@
 import {test as base, expect} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {adminLogin, magento} from './admin';
+import {adminLogin, magento, sql} from './admin';
 
 type AdminFixture = {
     isolatedAdmin: {username: string; password: string};
@@ -64,6 +64,7 @@ export const test = base.extend<AdminFixture>({
             'env', 'LOKI_CUSTOMER_GROUP_DISPOSABLE=1', 'bash',
             'vendor/loki/magento2-admin-customer-group/Test/Playwright/fixtures/extras.sh', action, marker, ...args
         );
+        const guestTaxClass = sql('SELECT tax_class_id FROM customer_group WHERE customer_group_id = 0').split('\n').pop()!.trim();
         try {
             run('seed');
             const groups = read();
@@ -97,7 +98,13 @@ export const test = base.extend<AdminFixture>({
             try {
                 extras('cleanup-all');
             } finally {
-                run('cleanup');
+                try {
+                    if (/^\d+$/.test(guestTaxClass)) {
+                        sql(`UPDATE customer_group SET tax_class_id = ${guestTaxClass} WHERE customer_group_id = 0`);
+                    }
+                } finally {
+                    run('cleanup');
+                }
             }
         }
     },

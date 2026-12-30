@@ -191,3 +191,17 @@ export async function deselectAllRows(page: Page): Promise<void> {
     await lokiGrid(page).getByRole('button', {name: 'Selection options', exact: true}).click();
     await lokiGrid(page).getByRole('button', {name: 'Deselect All', exact: true}).click();
 }
+
+export function inlineEditor(page: Page, id: string, column: 'name' | 'tax'): {
+    cell: Locator; trigger: Locator; field: Locator; save: Locator; cancel: Locator;
+} {
+    const target = cell(page, id, column);
+    const fieldId = column === 'name' ? `loki-inline-edit-customer_group_code-${id}` : `loki-inline-edit-tax_class_id-${id}`;
+    return {
+        cell: target,
+        trigger: target.getByRole('button', {name: column === 'name' ? 'Edit Group' : 'Edit Tax Class', exact: true}),
+        field: target.locator(`[id="${fieldId}"]`),
+        save: target.getByRole('button', {name: 'Save', exact: true}),
+        cancel: target.getByRole('button', {name: 'Cancel', exact: true}),
+    };
+}
