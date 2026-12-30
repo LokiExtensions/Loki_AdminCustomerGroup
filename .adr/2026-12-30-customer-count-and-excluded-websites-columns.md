@@ -22,7 +22,7 @@ Administrators want to see how many customers a group holds and which websites i
 
 - Every grid load aggregates `customer_entity` with a table scan. Shops with many millions of customers can add their own index on `customer_entity.group_id` in a project module; the query then becomes an index-only scan.
 - The counts come from `customer_entity` and are always current, while the customer grid reads the `customer_grid_flat` index. Between a customer change and the next reindex of the customer grid the numbers can differ.
-- Following the link replaces the administrator's saved customer grid filters and search text (columns and views stay).
+- Following the link sets only the group filter in the administrator's saved customer grid state and resets the page. Other saved filters, search text, columns and views stay; when other filters or search text are active, a notice says so.
 - Consumers who read the grid collection class directly now get `Loki\AdminCustomerGroup\Grid\Collection`, a subclass of the former class.
 
 ## Upgrade notes

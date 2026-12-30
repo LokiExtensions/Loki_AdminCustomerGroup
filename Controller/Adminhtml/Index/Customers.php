@@ -74,5 +74,10 @@ class Customers extends AbstractGroupAction implements HttpGetActionInterface
         $config = $this->customerGridFilter->apply($bookmark->getConfig(), $groupId);
         $bookmark->setConfig($this->json->serialize($config));
         $this->bookmarkRepository->save($bookmark);
+        if ($this->customerGridFilter->hasOtherConstraints($config)) {
+            $this->messageManager->addNoticeMessage(
+                __('The customer grid is filtered on this group. Your other active filters and search were kept.')
+            );
+        }
     }
 }

@@ -29,7 +29,7 @@ class CustomersControllerTest extends AbstractBackendController
         );
     }
 
-    public function testUpdatesAnExistingStateWithoutLosingTheColumnsOrTheViews(): void
+    public function testAddsOnlyTheGroupFilterAndKeepsOtherFiltersSearchColumnsAndViews(): void
     {
         $this->writeBookmark(['current' => [
             'columns' => ['email' => ['visible' => false]],
@@ -38,8 +38,12 @@ class CustomersControllerTest extends AbstractBackendController
         ], 'views' => ['default' => ['label' => 'Mine']]]);
         $this->dispatch('backend/loki_customer_group/index/customers/id/3');
         $config = $this->readBookmark();
-        self::assertSame(['placeholder' => true, 'group_id' => '3'], $config['current']['filters']['applied']);
-        self::assertSame('', $config['current']['search']['value']);
+        self::assertSame(
+            ['placeholder' => true, 'website_id' => '1', 'group_id' => '3'],
+            $config['current']['filters']['applied']
+        );
+        self::assertSame('old', $config['current']['search']['value']);
+        $this->assertSessionMessages(self::isType('array'), MessageInterface::TYPE_NOTICE);
         self::assertSame(['email' => ['visible' => false]], $config['current']['columns']);
         self::assertSame(['default' => ['label' => 'Mine']], $config['views']);
     }
