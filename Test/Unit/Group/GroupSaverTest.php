@@ -137,7 +137,7 @@ class GroupSaverTest extends TestCase
 
     public function testExcludedWebsitesAreStoredOnTheExistingExtensionAttributes(): void
     {
-        $extension = new GroupExtensionDouble([9]);
+        $extension = GroupExtensionDouble::create([9]);
         $group = $this->createMock(GroupInterface::class);
         $group->method('getExtensionAttributes')->willReturn($extension);
         $this->repository->method('getById')->willReturn($group);
@@ -147,12 +147,12 @@ class GroupSaverTest extends TestCase
 
         $this->saver()->save(5, 'VIP', 3, ['2', 2, 1]);
 
-        self::assertSame([2, 1], $extension->excludeWebsiteIds);
+        self::assertSame([2, 1], $extension->getExcludeWebsiteIds());
     }
 
     public function testExtensionAttributesAreCreatedWhenTheGroupHasNone(): void
     {
-        $extension = new GroupExtensionDouble();
+        $extension = GroupExtensionDouble::create();
         $group = $this->createMock(GroupInterface::class);
         $group->method('getExtensionAttributes')->willReturn(null);
         $this->groupFactory->method('create')->willReturn($group);
@@ -162,7 +162,7 @@ class GroupSaverTest extends TestCase
 
         $this->saver()->save(null, 'VIP', 3, []);
 
-        self::assertSame([], $extension->excludeWebsiteIds);
+        self::assertSame([], $extension->getExcludeWebsiteIds());
     }
 
     public function testNullWebsitesLeaveTheExclusionsAlone(): void
@@ -181,7 +181,7 @@ class GroupSaverTest extends TestCase
     public function testInvalidWebsitesAreRejectedBeforeSaving(mixed $websites): void
     {
         $this->groupFactory->method('create')->willReturn($this->createMock(GroupInterface::class));
-        $extension = new GroupExtensionDouble();
+        $extension = GroupExtensionDouble::create();
         $this->extensionFactory->method('create')->willReturn($extension);
         $this->repository->expects(self::never())->method('save');
 
@@ -189,7 +189,7 @@ class GroupSaverTest extends TestCase
             $this->saver()->save(null, 'VIP', 3, $websites);
             self::fail('Invalid excluded websites were accepted.');
         } catch (LocalizedException) {
-            self::assertNull($extension->excludeWebsiteIds);
+            self::assertNull($extension->getExcludeWebsiteIds());
         }
     }
 

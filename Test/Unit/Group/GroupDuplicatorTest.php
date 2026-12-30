@@ -89,7 +89,7 @@ class GroupDuplicatorTest extends TestCase
 
     private function repository(int $id, string $code, int $taxClass, array $websites): GroupRepositoryInterface
     {
-        $extension = new GroupExtensionDouble($websites);
+        $extension = GroupExtensionDouble::create($websites);
         $group = $this->createStub(GroupInterface::class);
         $group->method('getCode')->willReturn($code);
         $group->method('getTaxClassId')->willReturn($taxClass);
