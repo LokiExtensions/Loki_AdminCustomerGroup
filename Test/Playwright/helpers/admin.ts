@@ -55,3 +55,11 @@ export function seedLimitedAdmin(permissions: LimitedPermission[], withComponent
     run('seed', username, password, [...permissions, ...(withComponents ? ['components'] : [])].join(','));
     return {username, password, cleanup: () => { run('cleanup', username); }};
 }
+
+export function unkeyedUrl(path: string): string {
+    return `/${adminPath}/${path}/key/${'0'.repeat(64)}/`;
+}
+
+export async function formKey(page: Page): Promise<string> {
+    return page.evaluate(() => (window as unknown as {FORM_KEY: string}).FORM_KEY);
+}
