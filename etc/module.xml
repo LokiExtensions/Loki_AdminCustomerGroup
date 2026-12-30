@@ -4,10 +4,13 @@
         <sequence>
             <module name="Loki_AdminComponents"/>
             <module name="Loki_Components"/>
+            <module name="Magento_Authorization"/>
             <module name="Magento_Backend"/>
             <module name="Magento_Customer"/>
             <module name="Magento_Store"/>
             <module name="Magento_Tax"/>
+            <module name="Magento_Ui"/>
+            <module name="Magento_User"/>
         </sequence>
     </module>
 </config>

@@ -15,12 +15,17 @@
         "magento/module-customer": "^103.0",
         "magento/module-store": "^101.1",
         "magento/module-tax": "^100.4",
+        "magento/module-ui": "^101.2",
+        "magento/zend-db": "^1.16",
         "php": ">=8.2 <8.6",
         "psr/log": "^1.0 | ^2.0 | ^3.0"
     },
     "require-dev": {
+        "ext-json": "*",
         "giorgiosironi/eris": "^1.0",
         "loki/magento2-functional-tests": "@dev",
+        "magento/module-authorization": "^100.4",
+        "magento/module-user": "^101.2",
         "phpunit/phpunit": "^10.5",
         "yireo/magento2-integration-test-helper": "~0.0"
     },
