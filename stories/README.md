@@ -20,6 +20,12 @@ The stories describe acceptance criteria, not a claim that every supported platf
 | Bulk delete: individual success/rejection and core protections | `GridTest.php::testDeletionPreservesCoreProtectedGroupsAndContinues`, `Test/Unit/Grid/BulkDeleteTest.php` |
 | Bulk delete: input normalization and invalid selection rejection | `Test/Unit/Grid/SelectedIdsTest.php`, `Test/Eris/GridSafetyTest.php` |
 | Bulk delete: permission, form key, HTTP method and messages | `Test/Integration/Grid/MassDeleteControllerTest.php` |
+| Customers column: count per group, zero for empty groups, sort, range filter, paging total | `Test/Integration/Grid/GridColumnsTest.php` |
+| Customers column: bounded selection ids honour the count filter | `GridColumnsTest.php::testBoundedIdsHonourCountFilterAndExclusions` |
+| Customers column: link to the customer grid filtered on the group | `Test/Integration/Grid/CustomersControllerTest.php`, `Test/Integration/Controller/Adminhtml/Index/IndexTest.php`, `Test/Unit/Grid/CustomerGridFilterTest.php`, `Test/Unit/ViewModel/CustomerCountLinkTest.php`, `Test/Eris/GridSafetyTest.php` |
+| Excluded websites: column, filter without duplicate rows, search/sort/paging | `GridColumnsTest.php::testExcludedWebsite*` |
+| Grid and export parameters: numeric filter and sort whitelist | `Test/Unit/Grid/QueryParametersTest.php`, `Test/Eris/GridSafetyTest.php` |
+| Export: Customers and Excluded Websites columns | `GridColumnsTest.php::testCsvContainsCountAndSanitisedWebsiteNames`, `Test/Unit/Grid/WebsiteLabelsTest.php` |
 | Delete a single group from the grid: permission, form key, HTTP method, protected group | `Test/Integration/Grid/DeleteControllerTest.php` |
 
 Browser verification belongs in `Test/Playwright/` and must exercise the rendered controls, confirmations, navigation, bookmarks, downloads and persisted results. Run it only against a disposable environment with isolated fixtures.

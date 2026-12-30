@@ -12,7 +12,8 @@ class CsvExport
     public function __construct(
         private readonly FilteredCollection $filteredCollection,
         private readonly Filesystem $filesystem,
-        private readonly CsvCell $csvCell
+        private readonly CsvCell $csvCell,
+        private readonly WebsiteLabels $websiteLabels
     ) {
     }
 
@@ -25,7 +26,7 @@ class CsvExport
         $stream = $directory->openFile($filename, 'w+');
         try {
             $stream->lock();
-            $stream->writeCsv(['ID', 'Group Name', 'Tax Class Name']);
+            $stream->writeCsv(['ID', 'Group Name', 'Tax Class Name', 'Customers', 'Excluded Websites']);
             $collection->addOrder('main_table.customer_group_id', 'ASC');
             $collection->setPageSize(200);
             $lastPage = $collection->getLastPageNumber();
@@ -36,7 +37,11 @@ class CsvExport
                     $stream->writeCsv([
                         (string)$group->getId(),
                         $this->csvCell->sanitize((string)$group->getData('customer_group_code')),
-                        $this->csvCell->sanitize((string)$group->getData('class_name'))
+                        $this->csvCell->sanitize((string)$group->getData('class_name')),
+                        (string)(int)$group->getData('customer_count'),
+                        $this->csvCell->sanitize(
+                            $this->websiteLabels->format((string)$group->getData('excluded_websites'))
+                        )
                     ]);
                 }
             }

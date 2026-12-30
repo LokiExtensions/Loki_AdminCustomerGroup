@@ -9,6 +9,9 @@
                     <argument name="namespace" xsi:type="string">customer_group_listing</argument>
                     <argument name="ui_component_route" xsi:type="string">customer/group</argument>
                     <argument name="acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_view</argument>
+                    <argument name="cell_templates" xsi:type="array">
+                        <item name="customer_count" xsi:type="string">Loki_AdminCustomerGroup::grid/cell/customer-count.phtml</item>
+                    </argument>
                     <argument name="mass_actions" xsi:type="array">
                         <item name="delete" xsi:type="array">
                             <item name="label" xsi:type="string" translate="true">Delete</item>

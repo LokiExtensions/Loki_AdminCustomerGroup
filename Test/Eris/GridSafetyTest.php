@@ -7,7 +7,10 @@ namespace Loki\AdminCustomerGroup\Test\Eris;
 use Eris\Generators;
 use Eris\TestTrait;
 use Loki\AdminCustomerGroup\Grid\CsvCell;
+use Loki\AdminCustomerGroup\Grid\CustomerGridFilter;
+use Loki\AdminCustomerGroup\Grid\QueryParameters;
 use Loki\AdminCustomerGroup\Grid\SelectedIds;
+use Magento\Framework\Exception\LocalizedException;
 use PHPUnit\Framework\TestCase;
 
 class GridSafetyTest extends TestCase
@@ -33,5 +36,38 @@ class GridSafetyTest extends TestCase
             self::assertSame([$id], $ids->normalize([$id, (string)$id]));
             self::assertSame([$id], $ids->normalize($ids->normalize([$id])));
         });
+    }
+
+    public function testNumericFiltersAcceptOnlyShortDigitStrings(): void
+    {
+        $this->forAll(Generators::string())->then(function (string $text): void {
+            $valid = $text === '' || (ctype_digit($text) && strlen($text) <= 10);
+            foreach ([['excluded_websites' => $text], ['customer_count' => ['from' => $text]]] as $filters) {
+                try {
+                    (new QueryParameters())->normalize(['filters' => $filters]);
+                    self::assertTrue($valid);
+                } catch (LocalizedException) {
+                    self::assertFalse($valid);
+                }
+            }
+        });
+    }
+
+    public function testCustomerGridFilterIsIdempotentAndKeepsUnrelatedState(): void
+    {
+        $this->forAll(Generators::choose(0, 4294967295), Generators::string(), Generators::choose(1, 50))
+            ->then(function (int $groupId, string $search, int $page): void {
+                $filter = new CustomerGridFilter();
+                $bookmark = [
+                    'current' => ['search' => ['value' => $search], 'paging' => ['current' => $page, 'pageSize' => 20]],
+                    'views' => ['default' => ['label' => $search]],
+                ];
+                $once = $filter->apply($bookmark, $groupId);
+                self::assertSame($once, $filter->apply($once, $groupId));
+                self::assertSame((string)$groupId, $once['current']['filters']['applied']['group_id']);
+                self::assertSame(1, $once['current']['paging']['current']);
+                self::assertSame(20, $once['current']['paging']['pageSize']);
+                self::assertSame($bookmark['views'], $once['views']);
+            });
     }
 }

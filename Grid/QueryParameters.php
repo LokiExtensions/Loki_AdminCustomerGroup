@@ -8,6 +8,11 @@ use Magento\Framework\Exception\LocalizedException;
 
 class QueryParameters
 {
+    private const RANGE_FILTERS = ['customer_group_id', 'customer_count'];
+    private const NUMERIC_FILTERS = ['tax_class_id', 'excluded_websites'];
+    private const TEXT_FILTERS = ['placeholder', 'customer_group_code'];
+    private const SORTABLE_FIELDS = ['customer_group_id', 'customer_group_code', 'tax_class_id', 'customer_count'];
+
     public function normalize(array $params): array
     {
         $search = $params['search'] ?? '';
@@ -18,31 +23,23 @@ class QueryParameters
         if (!is_array($filters)) {
             throw new LocalizedException(__('Invalid filters.'));
         }
-        $allowed = ['placeholder', 'customer_group_id', 'customer_group_code', 'tax_class_id'];
+        $allowed = [...self::TEXT_FILTERS, ...self::RANGE_FILTERS, ...self::NUMERIC_FILTERS];
         if (array_diff(array_keys($filters), $allowed)) {
             throw new LocalizedException(__('Invalid filter field.'));
         }
         foreach ($filters as $field => $value) {
-            if ($field === 'customer_group_id') {
-                if (!is_array($value) || array_diff(array_keys($value), ['from', 'to'])) {
-                    throw new LocalizedException(__('Invalid ID filter.'));
-                }
-                foreach ($value as $bound) {
-                    $this->validateScalar($bound);
-                    if ($bound !== '' && !ctype_digit((string)$bound)) {
-                        throw new LocalizedException(__('Invalid ID filter.'));
-                    }
-                }
+            if (in_array($field, self::RANGE_FILTERS, true)) {
+                $this->validateRange($value);
             } else {
                 $this->validateScalar($value);
-                if ($field === 'tax_class_id' && $value !== '' && !ctype_digit((string)$value)) {
-                    throw new LocalizedException(__('Invalid tax class filter.'));
+                if (in_array($field, self::NUMERIC_FILTERS, true) && !$this->isEmptyOrNumber($value)) {
+                    throw new LocalizedException(__('Invalid numeric filter.'));
                 }
             }
         }
         $sorting = $params['sorting'] ?? ['field' => 'customer_group_id', 'direction' => 'asc'];
         if (!is_array($sorting)
-            || !in_array($sorting['field'] ?? null, ['customer_group_id', 'customer_group_code', 'tax_class_id'], true)
+            || !in_array($sorting['field'] ?? null, self::SORTABLE_FIELDS, true)
             || !is_string($sorting['direction'] ?? null)
             || !in_array(strtolower($sorting['direction']), ['asc', 'desc'], true)
         ) {
@@ -54,6 +51,25 @@ class QueryParameters
             'sorting' => ['field' => $sorting['field'], 'direction' => strtolower($sorting['direction'])],
             'paging' => ['pageSize' => 200, 'current' => 1]
         ];
+    }
+
+    private function validateRange(mixed $value): void
+    {
+        if (!is_array($value) || array_diff(array_keys($value), ['from', 'to'])) {
+            throw new LocalizedException(__('Invalid range filter.'));
+        }
+        foreach ($value as $bound) {
+            $this->validateScalar($bound);
+            if (!$this->isEmptyOrNumber($bound)) {
+                throw new LocalizedException(__('Invalid range filter.'));
+            }
+        }
+    }
+
+    private function isEmptyOrNumber(string|int $value): bool
+    {
+        $text = (string)$value;
+        return $text === '' || (ctype_digit($text) && strlen($text) <= 10);
     }
 
     private function validateScalar(mixed $value): void

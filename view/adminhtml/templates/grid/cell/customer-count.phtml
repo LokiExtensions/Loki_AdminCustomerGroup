@@ -1,0 +1,27 @@
+<?php declare(strict_types=1);
+
+use Loki\AdminCustomerGroup\ViewModel\CustomerCountLink;
+use Magento\Framework\DataObject;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+use Loki\Components\Factory\ViewModelFactory;
+
+/** @version 1.0.0 */
+/** @var Template $block */
+/** @var Escaper $escaper */
+/** @var ViewModelFactory $viewModelFactory */
+
+$item = $block->getItem();
+$count = (int)$block->getValue();
+$groupId = $item instanceof DataObject ? (int)$item->getData('customer_group_id') : 0;
+$groupName = $item instanceof DataObject ? (string)$item->getData('customer_group_code') : '';
+$url = $viewModelFactory->create(CustomerCountLink::class)->getUrl($groupId, $count);
+$label = (string)__('Show %1 customers of group %2', $count, $groupName);
+?>
+<?php if ($url !== null): ?>
+    <a href="<?= $escaper->escapeUrl($url) ?>" aria-label="<?= $escaper->escapeHtmlAttr($label) ?>">
+        <?= $escaper->escapeHtml($count) ?>
+    </a>
+<?php else: ?>
+    <?= $escaper->escapeHtml($count) ?>
+<?php endif; ?>

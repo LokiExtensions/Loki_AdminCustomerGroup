@@ -78,7 +78,10 @@ class GridTest extends TestCase
         $directory = Bootstrap::getObjectManager()->get(Filesystem::class)->getDirectoryWrite(DirectoryList::VAR_DIR);
         $stream = $directory->openFile($export['value'], 'r');
         try {
-            self::assertSame(['ID', 'Group Name', 'Tax Class Name'], $stream->readCsv());
+            self::assertSame(
+                ['ID', 'Group Name', 'Tax Class Name', 'Customers', 'Excluded Websites'],
+                $stream->readCsv()
+            );
             $rows = [];
             while (($row = $stream->readCsv()) !== false) {
                 if ($row !== [null]) {
@@ -89,7 +92,7 @@ class GridTest extends TestCase
             self::assertSame("'=LokiGrid 204, \"Group\"", $rows[0][1]);
             self::assertSame("'=LokiGrid 000, \"Group\"", $rows[204][1]);
             self::assertSame("'=LokiGrid \"Tax\", class", $rows[0][2]);
-            self::assertCount(3, $rows[0]);
+            self::assertCount(5, $rows[0]);
         } finally {
             $stream->close();
             $directory->delete($export['value']);

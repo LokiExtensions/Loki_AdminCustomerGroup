@@ -7,6 +7,7 @@ use Magento\TestFramework\TestCase\AbstractBackendController;
 
 /**
  * @magentoAppArea adminhtml
+ * @magentoDbIsolation enabled
  */
 class IndexTest extends AbstractBackendController
 {
@@ -27,5 +28,29 @@ class IndexTest extends AbstractBackendController
         $this->assertStringContainsString('Retail', $body);
         $this->assertStringContainsString('/loki_customer_group/index/edit', $body);
         $this->assertStringNotContainsString('/customer/group/new/', $body);
+    }
+
+    public function testGridShowsCustomerCountAsLinkAndExcludedWebsiteColumns(): void
+    {
+        $connection = $this->_objectManager->get(\Magento\Framework\App\ResourceConnection::class)->getConnection();
+        foreach ([0, 1] as $index) {
+            $connection->insert($connection->getTableName('customer_entity'), [
+                'website_id' => 1,
+                'email' => 'loki-index-' . $index . '@example.com',
+                'group_id' => 1,
+                'store_id' => 1,
+            ]);
+        }
+        $this->dispatch($this->uri);
+
+        $body = (string)$this->getResponse()->getBody();
+        $this->assertStringContainsString('Customers', $body);
+        $this->assertStringContainsString('Excluded Website(s)', $body);
+        $this->assertStringContainsString('loki_customer_group/index/customers/id/1/', $body);
+        $this->assertStringContainsString(
+            'aria-label="' . str_replace(' ', '&#x20;', 'Show 2 customers of group General') . '"',
+            $body
+        );
+        $this->assertStringNotContainsString('loki_customer_group/index/customers/id/0/', $body);
     }
 }

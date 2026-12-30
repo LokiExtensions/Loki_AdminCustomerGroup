@@ -10,12 +10,12 @@ class FullAccessRoleTest extends RoleControllerTestCase
 {
     protected function grantedResources(): array
     {
-        return [Resources::VIEW, Resources::SAVE, Resources::DELETE];
+        return [Resources::VIEW, Resources::SAVE, Resources::DELETE, 'Magento_Customer::manage'];
     }
 
     protected function allowedEndpoints(): array
     {
-        return ['index', 'edit', 'new', 'export', 'massDelete', 'delete'];
+        return ['index', 'edit', 'new', 'customers', 'export', 'massDelete', 'delete'];
     }
 
     public function testGridAndFormShowEveryControl(): void

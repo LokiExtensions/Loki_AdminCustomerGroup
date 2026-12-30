@@ -22,7 +22,7 @@ function cell(value: string): string {
 }
 
 function record(group: GroupRow): string[] {
-    return [group.id, cell(group.name), cell(group.taxClassName)];
+    return [group.id, cell(group.name), cell(group.taxClassName), '0', ''];
 }
 
 test.describe('Loki customer group CSV export', () => {
@@ -41,7 +41,7 @@ test.describe('Loki customer group CSV export', () => {
 
         const {filename, rows} = await exportCsv(page);
         expect(filename).toBe('customer-groups.csv');
-        expect(rows[0]).toEqual(['ID', 'Group Name', 'Tax Class Name']);
+        expect(rows[0]).toEqual(['ID', 'Group Name', 'Tax Class Name', 'Customers', 'Excluded Websites']);
         const byId = new Map(groups.map(group => [group.id, group]));
         expect(rows.slice(1)).toEqual(gridOrder.map(id => record(byId.get(id)!)));
         for (const leading of ['=', '+', '-', '@']) {

@@ -34,6 +34,14 @@ class QueryParametersTest extends TestCase
             ['filters' => ['customer_group_code' => ['eq' => 'x']]],
             ['filters' => ['tax_class_id' => '1 or 1=1']],
             ['filters' => ['customer_group_id' => ['eq' => '2']]],
+            ['filters' => ['customer_count' => ['eq' => '2']]],
+            ['filters' => ['customer_count' => ['from' => '1 or 1=1']]],
+            ['filters' => ['customer_count' => '3']],
+            ['filters' => ['excluded_websites' => '1 or 1=1']],
+            ['filters' => ['excluded_websites' => ['1']]],
+            ['filters' => ['excluded_websites' => '12345678901']],
+            ['filters' => ['customer_count' => ['from' => '-1']]],
+            ['sorting' => ['field' => 'excluded_websites', 'direction' => 'asc']],
             ['filters' => ['password_hash' => 'x']],
             ['sorting' => ['field' => 'password_hash', 'direction' => 'asc']],
             ['sorting' => ['field' => 'customer_group_id', 'direction' => []]]
@@ -46,5 +54,22 @@ class QueryParametersTest extends TestCase
                 self::assertTrue(true);
             }
         }
+    }
+
+    public function testAcceptsCustomerCountAndExcludedWebsiteParameters(): void
+    {
+        $result = (new QueryParameters())->normalize([
+            'filters' => ['customer_count' => ['from' => '1', 'to' => ''], 'excluded_websites' => '2'],
+            'sorting' => ['field' => 'customer_count', 'direction' => 'DESC']
+        ]);
+        self::assertSame(['from' => '1', 'to' => ''], $result['filters']['customer_count']);
+        self::assertSame('2', $result['filters']['excluded_websites']);
+        self::assertSame(['field' => 'customer_count', 'direction' => 'desc'], $result['sorting']);
+    }
+
+    public function testEmptyNumericFilterMeansNoFilter(): void
+    {
+        $result = (new QueryParameters())->normalize(['filters' => ['excluded_websites' => '', 'tax_class_id' => '']]);
+        self::assertSame(['excluded_websites' => '', 'tax_class_id' => ''], $result['filters']);
     }
 }

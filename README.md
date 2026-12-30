@@ -19,7 +19,9 @@ An alternative customer-group management interface at **Customers > Customer Gro
 - Loki-native create and edit forms for group name, customer tax class and website exclusions.
 - Magento's customer-group validation and protected-group deletion rules.
 - Keyword search matching partial group names **or displayed tax-class names**, combined with column filters, sorting and paging.
-- CSV export of **all filtered rows**, not just the current page, in the current sort order. Columns are ID, group name and tax-class name; spreadsheet-sensitive values are exported as text.
+- CSV export of **all filtered rows**, not just the current page, in the current sort order. Columns are ID, group name, tax-class name, customers and excluded websites; spreadsheet-sensitive values are exported as text.
+- A **Customers** column with the number of customers per group: sortable, filterable by range, included in the export and linking to the customer grid filtered on that group.
+- An **Excluded Website(s)** column with a website filter and in the export. It is not sortable: a group can exclude several websites.
 - Confirmed bulk deletion of selected groups, with partial success and individual rejection messages for groups Magento does not allow deleting.
 
 The module defines `loki_customer_group_listing`, reusing Magento's customer-group collection and the shared listing infrastructure. It retains the core `customer_group_listing` bookmark namespace. Keyword search, export and bulk deletion are module-specific additions, not capabilities supplied by the core listing.

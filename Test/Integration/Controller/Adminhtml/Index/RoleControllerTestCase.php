@@ -17,6 +17,7 @@ abstract class RoleControllerTestCase extends AbstractBackendController
         'index' => 'backend/loki_customer_group/index/index',
         'edit' => 'backend/loki_customer_group/index/edit/id/1',
         'new' => 'backend/loki_customer_group/index/edit',
+        'customers' => 'backend/loki_customer_group/index/customers/id/1',
     ];
     private const POST_ROUTES = [
         'export' => 'backend/loki_customer_group/index/export',
