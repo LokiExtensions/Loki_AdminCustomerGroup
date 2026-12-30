@@ -6,10 +6,6 @@ export function createMarker(): string {
     return 'lokiqa' + randomBytes(5).toString('hex').replace(/[0-9]/g, c => 'ghijklmnop'[Number(c)]);
 }
 
-export function resetBookmarks(namespace: string): void {
-    sql(`DELETE FROM ui_bookmark WHERE namespace = '${namespace}'`);
-}
-
 export function sqlRows(query: string): string[][] {
     return sql(query).split('\n').filter(row => /^\d+\t/.test(row) || /^\d+$/.test(row)).map(row => row.split('\t'));
 }
@@ -32,8 +28,10 @@ export async function lokiTotal(page: Page): Promise<number> {
 export async function waitForLokiGrid(page: Page): Promise<void> {
     await expect(lokiGrid(page).locator('table.data-grid')).toBeVisible();
     await page.waitForFunction(() => {
-        const grid = document.querySelector('.loki-grid') as (Element & {_x_dataStack?: unknown[]}) | null;
-        return !!grid && Array.isArray(grid._x_dataStack) && grid._x_dataStack.length > 0;
+        const grid = document.querySelector('.loki-grid') as (Element & {
+            _x_dataStack?: {loading?: boolean}[]
+        }) | null;
+        return !!grid?._x_dataStack?.length && grid._x_dataStack[0].loading === false;
     });
 }
 
@@ -50,14 +48,18 @@ export async function lokiUpdate(page: Page, action: () => Promise<unknown>): Pr
         response => response.url().includes('/loki_components/index/html/') && response.request().method() === 'POST'
     );
     await action();
-    expect((await response).status()).toBe(200);
-    await page.waitForTimeout(100);
+    const result = await response;
+    expect(result.status()).toBe(200);
+    await result.finished();
+    await waitForLokiGrid(page);
 }
 
 export async function lokiSearch(page: Page, keyword: string): Promise<void> {
-    const search = lokiGrid(page).locator('#grid-search');
-    await search.fill(keyword);
-    await lokiUpdate(page, () => search.press('Enter'));
+    const search = lokiGrid(page).getByRole('textbox', {name: 'Search by keyword', exact: true});
+    if (await search.inputValue() !== keyword) {
+        await search.fill(keyword);
+        await lokiUpdate(page, () => search.press('Enter'));
+    }
     await expect(lokiGrid(page).locator('#grid-search')).toHaveValue(keyword);
 }
 
@@ -70,6 +72,7 @@ export async function lokiSort(page: Page, column: string, direction: 'ASC' | 'D
         }
         await lokiUpdate(page, () => header.click());
     }
+    await expect(header).toHaveClass(direction === 'ASC' ? /_ascend/ : /_descend/);
 }
 
 export function coreGrid(page: Page, namespace: string): Locator {

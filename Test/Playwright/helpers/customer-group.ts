@@ -1,0 +1,78 @@
+import {expect, Locator, Page} from '@playwright/test';
+import {gotoMenuLink} from './admin';
+import {lokiGrid, lokiSearch, lokiUpdate, waitForLokiForm, waitForLokiGrid} from './grid';
+
+export async function openGrid(page: Page): Promise<void> {
+    await gotoMenuLink(page, 'loki_customer_group/index/index/');
+    await waitForLokiGrid(page);
+}
+
+export function groupRow(page: Page, id: string): Locator {
+    return lokiGrid(page).locator(`tr[data-item-id="${id}"]`);
+}
+
+export async function openGroup(page: Page, id: string, name: string): Promise<void> {
+    await openGrid(page);
+    await lokiSearch(page, name);
+    await groupRow(page, id).getByRole('link', {name: 'Edit', exact: true}).click();
+    await waitForLokiForm(page);
+}
+
+export async function saveGroup(page: Page): Promise<void> {
+    await page.getByRole('button', {name: 'Save Customer Group', exact: true}).click();
+    await expect(page).toHaveURL(/\/loki_customer_group\/index\/index\//);
+    await waitForLokiGrid(page);
+}
+
+export async function setPageSize(page: Page, size: number): Promise<void> {
+    await lokiGrid(page).getByRole('button', {name: 'per page Select', exact: true}).click();
+    await lokiUpdate(page, () => lokiGrid(page).getByRole('button', {name: String(size), exact: true}).click());
+    await expect(lokiGrid(page).getByRole('textbox', {name: 'per page', exact: true})).toHaveValue(String(size));
+}
+
+export async function applyFilters(page: Page, taxClassId: string, groupName?: string): Promise<void> {
+    await lokiGrid(page).getByRole('button', {name: /Filters/}).click();
+    await lokiGrid(page).getByRole('combobox', {name: 'Tax Class', exact: true}).selectOption(taxClassId);
+    if (groupName !== undefined) {
+        await lokiGrid(page).getByRole('textbox', {name: 'Group', exact: true}).fill(groupName);
+    }
+    await lokiUpdate(page, () => lokiGrid(page).getByRole('button', {name: 'Apply Filters', exact: true}).click());
+}
+
+export function watchPosts(page: Page, routePart: string): string[] {
+    const posts: string[] = [];
+    page.on('request', request => {
+        if (request.method() === 'POST' && request.url().includes(routePart)) {
+            posts.push(request.url());
+        }
+    });
+    return posts;
+}
+
+export async function openNewGroup(page: Page): Promise<void> {
+    await openGrid(page);
+    await lokiGrid(page).getByRole('button', {name: 'Add New Customer Group', exact: true}).click();
+    await expect(page).toHaveURL(/\/loki_customer_group\/index\/edit\//);
+    await waitForLokiForm(page);
+}
+
+export function nameField(page: Page): Locator {
+    return page.getByRole('textbox', {name: /Group Name/});
+}
+
+export function taxField(page: Page): Locator {
+    return page.getByRole('combobox', {name: 'Tax Class', exact: true});
+}
+
+export function exclusionsField(page: Page): Locator {
+    return page.getByRole('listbox', {name: 'Excluded Website(s)', exact: true});
+}
+
+export async function fillName(page: Page, name: string): Promise<void> {
+    await nameField(page).fill(name);
+    await nameField(page).blur();
+}
+
+export async function nextPage(page: Page): Promise<void> {
+    await lokiUpdate(page, () => lokiGrid(page).getByTitle('Next Page').click());
+}

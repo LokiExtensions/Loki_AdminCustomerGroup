@@ -3,14 +3,13 @@ import {execFileSync} from 'node:child_process';
 
 export const adminPath = process.env.MAGENTO_BACKEND_FRONTNAME || process.env.ADMIN_PATH || 'admin';
 
-export async function adminLogin(page: Page): Promise<void> {
-    const username = process.env.MAGENTO_ADMIN_USER || process.env.ADMIN_USER || 'admin@loki-checkout.com';
-    const password = process.env.MAGENTO_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || 'P@ssw0rd1234';
+export async function adminLogin(page: Page, credentials: {username: string; password: string}): Promise<void> {
+    const {username, password} = credentials;
     await page.goto(`/${adminPath}/`);
     await page.locator('input[name="login[username]"]').fill(username);
     await page.locator('input[name="login[password]"]').fill(password);
     await page.getByRole('button', {name: /sign in/i}).click();
-    await expect(page.getByRole('heading', {name: 'Dashboard', exact: true})).toBeVisible();
+    await expect(page.getByRole('heading', {name: 'Dashboard', exact: true})).toBeVisible({timeout: 60_000});
 }
 
 export function magento(...args: string[]): string {
