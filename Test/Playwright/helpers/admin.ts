@@ -60,6 +60,18 @@ export function unkeyedUrl(path: string): string {
     return `/${adminPath}/${path}/key/${'0'.repeat(64)}/`;
 }
 
+export async function keyedUrl(page: Page, path: string): Promise<string> {
+    const key = await formKey(page);
+    const route = path.split('/').slice(0, 3).join('/');
+    const output = magento(
+        'env', 'LOKI_CUSTOMER_GROUP_DISPOSABLE=1', 'php',
+        'vendor/loki/magento2-admin-customer-group/Test/Playwright/fixtures/secret-key.php', key, route
+    );
+    const hash = output.split('\n').map(line => line.split('\t')).find(([name]) => name === route)?.[1];
+    expect(hash, 'secret key for ' + route).toMatch(/^[0-9a-f]{64}$/);
+    return `/${adminPath}/${path}/key/${hash}/`;
+}
+
 export async function formKey(page: Page): Promise<string> {
     return page.evaluate(() => (window as unknown as {FORM_KEY: string}).FORM_KEY);
 }
