@@ -3,8 +3,11 @@
     <module name="Loki_AdminCustomerGroup">
         <sequence>
             <module name="Loki_AdminComponents"/>
+            <module name="Loki_Components"/>
             <module name="Magento_Backend"/>
             <module name="Magento_Customer"/>
+            <module name="Magento_Store"/>
+            <module name="Magento_Tax"/>
         </sequence>
     </module>
 </config>
