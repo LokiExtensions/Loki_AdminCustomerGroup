@@ -38,7 +38,7 @@ class Delete extends AbstractGroupAction implements HttpPostActionInterface
             return $this->resultRedirectFactory->create()->setPath('*/*/index');
         }
         try {
-            $result = $this->bulkDelete->execute($this->selectedIds->normalize([$this->getRequest()->getParam('id')]));
+            $result = $this->bulkDelete->execute([$this->selectedIds->single($this->getRequest()->getParam('id'))]);
             $this->deleteReport->addMessages($this->messageManager, $result);
         } catch (LocalizedException $exception) {
             $this->messageManager->addErrorMessage($exception->getMessage());

@@ -100,7 +100,7 @@ class DeleteControllerTest extends AbstractBackendController
         $this->getRequest()->setMethod('POST')->setPostValue(['id' => ['1', '2']]);
         $this->dispatch($this->uri);
         $this->assertSessionMessages(
-            self::equalTo(['Invalid customer group selection.']),
+            self::equalTo(['Invalid customer group identifier.']),
             MessageInterface::TYPE_ERROR
         );
     }

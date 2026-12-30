@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Test\Unit\Controller\Adminhtml\Index;
 
 use Loki\AdminCustomerGroup\Controller\Adminhtml\Index\Duplicate;
+use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Loki\AdminCustomerGroup\Group\GroupDuplicator;
 use Loki\AdminCustomerGroup\Test\Unit\Controller\Adminhtml\ControllerTestCase;
 use Magento\Customer\Api\Data\GroupInterface;
@@ -113,6 +114,7 @@ class DuplicateTest extends ControllerTestCase
         return new Duplicate(
             $this->context(),
             $duplicator,
+            new SelectedIds(),
             $this->formKey($validKey),
             $logger ?? $this->createStub(LoggerInterface::class)
         );

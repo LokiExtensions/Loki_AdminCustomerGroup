@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Group;
 
 use Loki\AdminCustomerGroup\Form\WebsiteOptions;
+use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Magento\Customer\Api\Data\GroupExtensionInterfaceFactory;
 use Magento\Customer\Api\Data\GroupInterface;
 use Magento\Customer\Api\Data\GroupInterfaceFactory;
@@ -14,13 +15,12 @@ use Magento\Framework\Exception\LocalizedException;
 
 class GroupSaver
 {
-    use ParsesGroupId;
-
     public function __construct(
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly GroupInterfaceFactory $groupFactory,
         private readonly GroupExtensionInterfaceFactory $extensionFactory,
-        private readonly WebsiteOptions $websiteOptions
+        private readonly WebsiteOptions $websiteOptions,
+        private readonly SelectedIds $selectedIds
     ) {
     }
 
@@ -41,8 +41,8 @@ class GroupSaver
                 GroupManagement::GROUP_CODE_MAX_LENGTH
             ));
         }
-        $taxClass = $this->parseGroupId($taxClassId);
-        if ($taxClass === 0) {
+        $taxClass = $this->selectedIds->parse($taxClassId);
+        if ($taxClass === null || $taxClass === 0) {
             throw new LocalizedException(__('Select a customer tax class.'));
         }
         if ($websites !== null) {
@@ -64,8 +64,8 @@ class GroupSaver
         $allowed = array_column($this->websiteOptions->toOptionArray(), 'value');
         $ids = [];
         foreach ($websites as $website) {
-            $websiteId = $this->parseGroupId($website);
-            if (!in_array($websiteId, $allowed, true)) {
+            $websiteId = $this->selectedIds->parse($website);
+            if ($websiteId === null || !in_array($websiteId, $allowed, true)) {
                 throw new LocalizedException(__('Invalid excluded website.'));
             }
             $ids[] = $websiteId;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Test\Unit\Group;
 
 use Loki\AdminCustomerGroup\Form\WebsiteOptions;
+use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Loki\AdminCustomerGroup\Group\GroupSaver;
 use Loki\AdminCustomerGroup\Test\Unit\Support\GroupExtensionDouble;
 use Magento\Customer\Api\Data\GroupExtensionInterfaceFactory;
@@ -127,6 +128,7 @@ class GroupSaverTest extends TestCase
         $this->repository->expects(self::never())->method('save');
 
         $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('Select a customer tax class.');
         $this->saver()->save(null, 'Retail', $taxClass);
     }
 
@@ -213,6 +215,6 @@ class GroupSaverTest extends TestCase
 
     private function saver(): GroupSaver
     {
-        return new GroupSaver($this->repository, $this->groupFactory, $this->extensionFactory, $this->websiteOptions);
+        return new GroupSaver($this->repository, $this->groupFactory, $this->extensionFactory, $this->websiteOptions, new SelectedIds());
     }
 }

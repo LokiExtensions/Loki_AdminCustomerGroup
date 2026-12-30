@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Test\Unit\Controller\Adminhtml\Index;
 
 use Loki\AdminCustomerGroup\Controller\Adminhtml\Index\InlineEdit;
+use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Loki\AdminCustomerGroup\Group\InlineEdit as InlineEditor;
 use Loki\AdminCustomerGroup\Group\InlineEditInput;
 use Loki\AdminCustomerGroup\Test\Unit\Controller\Adminhtml\ControllerTestCase;
@@ -64,6 +65,6 @@ class InlineEditTest extends ControllerTestCase
         $factory = $this->createStub(JsonFactory::class);
         $factory->method('create')->willReturn($json);
 
-        return new InlineEdit($this->context(), $factory, new InlineEditInput(), $editor, $this->formKey($validKey));
+        return new InlineEdit($this->context(), $factory, new InlineEditInput(new SelectedIds()), $editor, $this->formKey($validKey));
     }
 }

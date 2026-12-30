@@ -6,8 +6,8 @@ namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 
 use Loki\AdminCustomerGroup\Acl\Resources;
 use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
+use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Loki\AdminCustomerGroup\Group\GroupDuplicator;
-use Loki\AdminCustomerGroup\Group\ParsesGroupId;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Redirect;
@@ -17,13 +17,12 @@ use Psr\Log\LoggerInterface;
 
 class Duplicate extends AbstractGroupAction implements HttpPostActionInterface
 {
-    use ParsesGroupId;
-
     public const ADMIN_RESOURCE = Resources::SAVE;
 
     public function __construct(
         Context $context,
         private readonly GroupDuplicator $groupDuplicator,
+        private readonly SelectedIds $selectedIds,
         private readonly Validator $formKeyValidator,
         private readonly LoggerInterface $logger
     ) {
@@ -38,7 +37,7 @@ class Duplicate extends AbstractGroupAction implements HttpPostActionInterface
             return $redirect->setPath('*/*/index');
         }
         try {
-            $copy = $this->groupDuplicator->duplicate($this->parseGroupId($this->getRequest()->getParam('id')));
+            $copy = $this->groupDuplicator->duplicate($this->selectedIds->single($this->getRequest()->getParam('id')));
             $this->messageManager->addSuccessMessage(
                 __('Customer group "%1" (ID %2) was created as a copy.', $copy->getCode(), $copy->getId())
             );

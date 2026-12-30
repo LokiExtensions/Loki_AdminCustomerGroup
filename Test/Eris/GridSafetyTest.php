@@ -76,7 +76,7 @@ class GridSafetyTest extends TestCase
     {
         $this->forAll(Generators::choose(0, 65535), Generators::string(), Generators::string())
             ->then(function (int $id, string $field, string $text): void {
-                $input = new InlineEditInput();
+                $input = new InlineEditInput(new SelectedIds());
                 $valid = in_array($field, ['customer_group_code', 'tax_class_id'], true) && strlen($text) <= 255;
                 try {
                     $changes = $input->parse([(string)$id => [$field => $text]]);

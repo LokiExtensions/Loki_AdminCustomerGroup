@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Loki\AdminCustomerGroup\Test\Unit\Group;
 
+use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Loki\AdminCustomerGroup\Group\InlineEditInput;
 use Magento\Framework\Exception\LocalizedException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,7 +14,7 @@ class InlineEditInputTest extends TestCase
 {
     public function testParsesTheShapeSentByTheSharedInlineEditor(): void
     {
-        $changes = (new InlineEditInput())->parse([
+        $changes = (new InlineEditInput(new SelectedIds()))->parse([
             '5' => ['customer_group_code' => ' Wholesale ', 'tax_class_id' => '3', 'customer_group_id' => '5'],
         ]);
 
@@ -22,7 +23,7 @@ class InlineEditInputTest extends TestCase
 
     public function testASingleFieldLeavesTheOtherOneUnset(): void
     {
-        $changes = (new InlineEditInput())->parse(['0' => ['tax_class_id' => 4]]);
+        $changes = (new InlineEditInput(new SelectedIds()))->parse(['0' => ['tax_class_id' => 4]]);
 
         self::assertSame([0 => ['code' => null, 'tax_class_id' => '4']], $changes);
     }
@@ -31,7 +32,7 @@ class InlineEditInputTest extends TestCase
     public function testRejectsAnyOtherShape(mixed $items): void
     {
         $this->expectException(LocalizedException::class);
-        (new InlineEditInput())->parse($items);
+        (new InlineEditInput(new SelectedIds()))->parse($items);
     }
 
     public static function invalidInput(): array
@@ -61,12 +62,12 @@ class InlineEditInputTest extends TestCase
     {
         $items = array_fill(1, InlineEditInput::MAX_ITEMS, ['customer_group_code' => 'x']);
 
-        self::assertCount(InlineEditInput::MAX_ITEMS, (new InlineEditInput())->parse($items));
+        self::assertCount(InlineEditInput::MAX_ITEMS, (new InlineEditInput(new SelectedIds()))->parse($items));
     }
 
     public function testEveryItemIsParsedNotJustTheFirst(): void
     {
-        $changes = (new InlineEditInput())->parse([
+        $changes = (new InlineEditInput(new SelectedIds()))->parse([
             '5' => ['customer_group_code' => 'A'],
             '6' => ['tax_class_id' => '3'],
         ]);
@@ -76,10 +77,10 @@ class InlineEditInputTest extends TestCase
 
     public function testTextOfExactlyTheMaximumLengthIsAcceptedAndLongerIsRejected(): void
     {
-        $changes = (new InlineEditInput())->parse(['5' => ['customer_group_code' => str_repeat('a', 255)]]);
+        $changes = (new InlineEditInput(new SelectedIds()))->parse(['5' => ['customer_group_code' => str_repeat('a', 255)]]);
         self::assertSame(str_repeat('a', 255), $changes[5]['code']);
 
         $this->expectException(LocalizedException::class);
-        (new InlineEditInput())->parse(['5' => ['customer_group_code' => str_repeat('a', 256)]]);
+        (new InlineEditInput(new SelectedIds()))->parse(['5' => ['customer_group_code' => str_repeat('a', 256)]]);
     }
 }

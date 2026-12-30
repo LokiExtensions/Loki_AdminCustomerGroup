@@ -63,7 +63,7 @@ class CustomersControllerTest extends AbstractBackendController
     {
         $this->dispatch('backend/loki_customer_group/index/customers/id/1x');
         $this->assertSessionMessages(
-            self::equalTo(['Invalid customer group selection.']),
+            self::equalTo(['Invalid customer group identifier.']),
             MessageInterface::TYPE_ERROR
         );
         self::assertNull($this->readBookmark());

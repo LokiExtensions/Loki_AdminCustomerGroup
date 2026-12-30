@@ -18,6 +18,7 @@ use Loki\AdminCustomerGroup\Form\WebsiteOptions;
 use Loki\AdminCustomerGroup\Grid\CustomerCounter;
 use Loki\AdminCustomerGroup\Grid\DefaultGroups;
 use Loki\AdminCustomerGroup\Grid\ReassignmentText;
+use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Loki\AdminCustomerGroup\Group\GroupSaver;
 use Magento\Customer\Api\Data\GroupInterface;
 use Magento\Customer\Api\GroupExcludedWebsiteRepositoryInterface;
@@ -67,6 +68,7 @@ class GroupProviderTest extends TestCase
         $this->counter = $this->createMock(CustomerCounter::class);
         $this->defaultGroups = $this->createMock(DefaultGroups::class);
         $this->defaultGroups->method('getName')->willReturn('General');
+        $this->defaultGroups->method('getProtectedIds')->willReturn([0, 1]);
         $this->messages = $this->createMock(MessageManager::class);
     }
 
@@ -143,6 +145,13 @@ class GroupProviderTest extends TestCase
     public function testTheGuestGroupCanBeDuplicatedButNotDeleted(): void
     {
         $this->params['id'] = '0';
+
+        self::assertSame(['back', 'duplicate', 'save'], $this->buttons($this->provider()->getForm()));
+    }
+
+    public function testTheDefaultGroupCanBeDuplicatedButNotDeleted(): void
+    {
+        $this->params['id'] = '1';
 
         self::assertSame(['back', 'duplicate', 'save'], $this->buttons($this->provider()->getForm()));
     }
@@ -320,7 +329,8 @@ class GroupProviderTest extends TestCase
             $this->counter,
             $this->defaultGroups,
             new ReassignmentText(),
-            $this->messages
+            $this->messages,
+            new SelectedIds()
         );
     }
 

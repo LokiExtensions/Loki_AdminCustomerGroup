@@ -48,7 +48,7 @@ class Customers extends AbstractGroupAction implements HttpGetActionInterface
     {
         $redirect = $this->resultRedirectFactory->create();
         try {
-            $groupId = $this->selectedIds->normalize([$this->getRequest()->getParam('id')])[0];
+            $groupId = $this->selectedIds->single($this->getRequest()->getParam('id'));
             $this->groupRepository->getById($groupId);
             $this->filterCustomerGrid($groupId);
             return $redirect->setPath('customer/index/index');

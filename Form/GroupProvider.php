@@ -9,7 +9,7 @@ use Loki\AdminCustomerGroup\Acl\Resources;
 use Loki\AdminCustomerGroup\Grid\CustomerCounter;
 use Loki\AdminCustomerGroup\Grid\DefaultGroups;
 use Loki\AdminCustomerGroup\Grid\ReassignmentText;
-use Loki\AdminCustomerGroup\Group\ParsesGroupId;
+use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Loki\AdminCustomerGroup\Group\GroupSaver;
 use Magento\Customer\Api\GroupExcludedWebsiteRepositoryInterface;
 use Magento\Customer\Api\GroupRepositoryInterface;
@@ -24,8 +24,6 @@ use Magento\Tax\Model\TaxClass\Source\Customer as CustomerTaxOptions;
 
 class GroupProvider implements FormProviderInterface
 {
-    use ParsesGroupId;
-
     public function __construct(
         private readonly GroupRepositoryInterface $groupRepository,
         private readonly GroupExcludedWebsiteRepositoryInterface $excludedWebsites,
@@ -40,6 +38,7 @@ class GroupProvider implements FormProviderInterface
         private readonly DefaultGroups $defaultGroups,
         private readonly ReassignmentText $reassignmentText,
         private readonly MessageManager $messageManager,
+        private readonly SelectedIds $selectedIds,
     ) {
     }
 
@@ -103,7 +102,7 @@ class GroupProvider implements FormProviderInterface
 
     public function validateId(mixed $value): int
     {
-        return $this->parseGroupId($value);
+        return $this->selectedIds->single($value);
     }
 
     public function getItem(int|string $identifier): DataObject
