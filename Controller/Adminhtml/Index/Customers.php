@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
 
 class Customers extends AbstractGroupAction implements HttpGetActionInterface
 {
-    private const NAMESPACE = 'customer_listing';
+    private const LISTING_NAMESPACE = 'customer_listing';
     private const IDENTIFIER = 'current';
 
     public function __construct(
@@ -63,11 +63,11 @@ class Customers extends AbstractGroupAction implements HttpGetActionInterface
 
     private function filterCustomerGrid(int $groupId): void
     {
-        $bookmark = $this->bookmarkManagement->getByIdentifierNamespace(self::IDENTIFIER, self::NAMESPACE);
+        $bookmark = $this->bookmarkManagement->getByIdentifierNamespace(self::IDENTIFIER, self::LISTING_NAMESPACE);
         if ($bookmark === null) {
             $bookmark = $this->bookmarkFactory->create()
                 ->setUserId($this->userContext->getUserId())
-                ->setNamespace(self::NAMESPACE)
+                ->setNamespace(self::LISTING_NAMESPACE)
                 ->setIdentifier(self::IDENTIFIER)
                 ->setTitle('');
         }

@@ -20,7 +20,7 @@ class WebsiteLabels
         }
         $labels = [];
         foreach (explode(',', $websiteIds) as $websiteId) {
-            $websiteId = trim($websiteId);
+            $websiteId = trim($websiteId, " \f\n\r\t\v\x00");
             if ($websiteId !== '') {
                 $labels[] = $names[$websiteId] ?? $websiteId;
             }

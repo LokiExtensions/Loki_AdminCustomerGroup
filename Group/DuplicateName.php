@@ -36,6 +36,6 @@ class DuplicateName
         $suffix = $attempt > 1 ? ' (' . $attempt . ')' : '';
         $room = GroupManagement::GROUP_CODE_MAX_LENGTH - mb_strlen(self::PREFIX) - mb_strlen($suffix);
 
-        return self::PREFIX . rtrim(mb_substr($source, 0, $room)) . $suffix;
+        return self::PREFIX . rtrim(mb_substr($source, 0, $room), " \f\n\r\t\v\x00") . $suffix;
     }
 }

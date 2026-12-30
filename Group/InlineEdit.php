@@ -48,7 +48,7 @@ class InlineEdit
         $group = $this->groupRepository->getById($id);
         $code = $change['code'] === null ? (string)$group->getCode() : $change['code'];
         $taxClassId = $change['tax_class_id'] ?? (string)$group->getTaxClassId();
-        if ($id === 0 && trim($code) !== $group->getCode()) {
+        if ($id === 0 && trim($code, " \f\n\r\t\v\x00") !== $group->getCode()) {
             throw new LocalizedException(__('The name of the NOT LOGGED IN group cannot be changed.'));
         }
         if ($code === $group->getCode() && $taxClassId === (string)$group->getTaxClassId()) {
