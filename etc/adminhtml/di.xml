@@ -4,7 +4,27 @@
         <arguments>
             <argument name="rewrites" xsi:type="array">
                 <item name="customer/group/index" xsi:type="string">loki_customer_group/index/index</item>
+                <item name="customer/group/edit" xsi:type="string">loki_customer_group/index/edit</item>
+                <item name="customer/group/new" xsi:type="string">loki_customer_group/index/edit</item>
             </argument>
         </arguments>
     </type>
+    <virtualType name="LokiCustomerGroupFilterPool" type="Magento\Framework\View\Element\UiComponent\DataProvider\FilterPool">
+        <arguments>
+            <argument name="appliers" xsi:type="array">
+                <item name="regular" xsi:type="object">Magento\Framework\View\Element\UiComponent\DataProvider\RegularFilter</item>
+                <item name="fulltext" xsi:type="object">Loki\AdminCustomerGroup\Grid\KeywordFilter</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LokiCustomerGroupReporting" type="Magento\Framework\View\Element\UiComponent\DataProvider\Reporting">
+        <arguments>
+            <argument name="filterPool" xsi:type="object">LokiCustomerGroupFilterPool</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="LokiCustomerGroupDataProvider" type="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider">
+        <arguments>
+            <argument name="reporting" xsi:type="object">LokiCustomerGroupReporting</argument>
+        </arguments>
+    </virtualType>
 </config>

@@ -5,9 +5,19 @@
         <referenceContainer name="content">
             <block name="loki_customer_group.grid" template="Loki_AdminComponents::grid.phtml">
                 <arguments>
-                    <argument name="ui_component" xsi:type="string">customer_group_listing</argument>
+                    <argument name="ui_component" xsi:type="string">loki_customer_group_listing</argument>
+                    <argument name="namespace" xsi:type="string">customer_group_listing</argument>
                     <argument name="ui_component_route" xsi:type="string">customer/group</argument>
                     <argument name="acl_resource" xsi:type="string">Magento_Customer::group</argument>
+                    <argument name="export_options" xsi:type="array">
+                        <item name="csv" xsi:type="array">
+                            <item name="value" xsi:type="string">csv</item>
+                            <item name="label" xsi:type="string" translate="true">CSV</item>
+                            <item name="url" xsi:type="helper" helper="Magento\Backend\Helper\Data::getUrl">
+                                <param name="route">loki_customer_group/index/export</param>
+                            </item>
+                        </item>
+                    </argument>
                 </arguments>
             </block>
         </referenceContainer>
