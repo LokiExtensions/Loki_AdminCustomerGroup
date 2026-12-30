@@ -31,6 +31,10 @@ The stories describe acceptance criteria, not a claim that every supported platf
 | Duplicate: copied tax class and exclusions, messages, redirect to the copy, guest group, form key and method | `Test/Integration/Grid/DuplicateControllerTest.php` |
 | Duplicate: row action, form button and permission | `Test/Unit/Ui/Component/Listing/Column/GroupActionsTest.php`, `GroupProviderTest.php::testDuplicateButton*`, `Test/Unit/Form/GroupViewModelTest.php`, `Test/Integration/Controller/Adminhtml/Index/*RoleTest.php` |
 | Shared group save (form, duplicate): exclusions kept when only name and tax class change | `GroupProviderTest.php::testSaverKeepsExclusions*` |
+| Inline edit: input shape, ids, bounds | `Test/Unit/Group/InlineEditInputTest.php`, `Test/Eris/GridSafetyTest.php::testInlineEditAcceptsOnlyTheDocumentedFieldsAndIds` |
+| Inline edit: per-group result, guest group rules, unchanged values, failures | `Test/Unit/Group/InlineEditTest.php` |
+| Inline edit: endpoint (JSON result, partial failure, tax class, exclusions kept, guest group, form key, GET, shapes) | `Test/Integration/Grid/InlineEditControllerTest.php`, `Test/Integration/Grid/InlineEditClashTest.php` |
+| Inline edit: editors hidden without the save permission | `Test/Unit/Plugin/GridInlineEditAccessTest.php`, `Test/Integration/Controller/Adminhtml/Index/*RoleTest.php` |
 | Delete a single group from the grid: permission, form key, HTTP method, protected group | `Test/Integration/Grid/DeleteControllerTest.php` |
 
 Browser verification belongs in `Test/Playwright/` and must exercise the rendered controls, confirmations, navigation, bookmarks, downloads and persisted results. Run it only against a disposable environment with isolated fixtures.

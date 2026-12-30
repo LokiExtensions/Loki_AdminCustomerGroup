@@ -10,6 +10,7 @@ use Loki\AdminCustomerGroup\Grid\CsvCell;
 use Loki\AdminCustomerGroup\Grid\CustomerGridFilter;
 use Loki\AdminCustomerGroup\Grid\QueryParameters;
 use Loki\AdminCustomerGroup\Grid\SelectedIds;
+use Loki\AdminCustomerGroup\Group\InlineEditInput;
 use Magento\Framework\Exception\LocalizedException;
 use PHPUnit\Framework\TestCase;
 
@@ -68,6 +69,22 @@ class GridSafetyTest extends TestCase
                 self::assertSame(1, $once['current']['paging']['current']);
                 self::assertSame(20, $once['current']['paging']['pageSize']);
                 self::assertSame($bookmark['views'], $once['views']);
+            });
+    }
+
+    public function testInlineEditAcceptsOnlyTheDocumentedFieldsAndIds(): void
+    {
+        $this->forAll(Generators::choose(0, 65535), Generators::string(), Generators::string())
+            ->then(function (int $id, string $field, string $text): void {
+                $input = new InlineEditInput();
+                $valid = in_array($field, ['customer_group_code', 'tax_class_id'], true) && strlen($text) <= 255;
+                try {
+                    $changes = $input->parse([(string)$id => [$field => $text]]);
+                    self::assertTrue($valid);
+                    self::assertSame([$id], array_keys($changes));
+                } catch (LocalizedException) {
+                    self::assertFalse($valid);
+                }
             });
     }
 }

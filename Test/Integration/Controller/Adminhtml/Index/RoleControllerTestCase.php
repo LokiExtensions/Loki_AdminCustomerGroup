@@ -24,6 +24,7 @@ abstract class RoleControllerTestCase extends AbstractBackendController
         'massDelete' => 'backend/loki_customer_group/index/massDelete',
         'delete' => 'backend/loki_customer_group/index/delete',
         'duplicate' => 'backend/loki_customer_group/index/duplicate',
+        'inlineEdit' => 'backend/loki_customer_group/index/inlineEdit',
     ];
 
     abstract protected function grantedResources(): array;

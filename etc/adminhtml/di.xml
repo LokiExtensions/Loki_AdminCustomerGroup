@@ -12,6 +12,7 @@
     </type>
     <type name="Loki\AdminComponents\Component\Grid\GridViewModel">
         <plugin name="loki_admin_customer_group_delete_impact" type="Loki\AdminCustomerGroup\Plugin\GridDeleteImpact"/>
+        <plugin name="loki_admin_customer_group_inline_edit_access" type="Loki\AdminCustomerGroup\Plugin\GridInlineEditAccess"/>
     </type>
     <virtualType name="LokiCustomerGroupFilterPool" type="Magento\Framework\View\Element\UiComponent\DataProvider\FilterPool">
         <arguments>

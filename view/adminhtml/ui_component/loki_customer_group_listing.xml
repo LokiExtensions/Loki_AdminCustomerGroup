@@ -43,6 +43,17 @@
         <paging name="listing_paging"/>
     </listingToolbar>
     <columns name="customer_group_columns">
+        <settings>
+            <editorConfig>
+                <param name="clientConfig" xsi:type="array">
+                    <item name="saveUrl" xsi:type="url" path="loki_customer_group/index/inlineEdit"/>
+                    <item name="validateBeforeSave" xsi:type="boolean">false</item>
+                </param>
+                <param name="indexField" xsi:type="string">customer_group_id</param>
+                <param name="enabled" xsi:type="boolean">true</param>
+                <param name="selectProvider" xsi:type="string">loki_customer_group_listing.loki_customer_group_listing.customer_group_columns.ids</param>
+            </editorConfig>
+        </settings>
         <selectionsColumn name="ids">
             <settings>
                 <indexField>customer_group_id</indexField>
@@ -58,6 +69,12 @@
         <column name="customer_group_code">
             <settings>
                 <filter>text</filter>
+                <editor>
+                    <validation>
+                        <rule name="required-entry" xsi:type="boolean">true</rule>
+                    </validation>
+                    <editorType>text</editorType>
+                </editor>
                 <label translate="true">Group</label>
             </settings>
         </column>
@@ -66,6 +83,9 @@
                 <options class="Magento\Tax\Model\TaxClass\Source\Customer"/>
                 <filter>select</filter>
                 <dataType>select</dataType>
+                <editor>
+                    <editorType>select</editorType>
+                </editor>
                 <label translate="true">Tax Class</label>
             </settings>
         </column>

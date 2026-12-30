@@ -15,7 +15,7 @@ class ViewAndSaveRoleTest extends RoleControllerTestCase
 
     protected function allowedEndpoints(): array
     {
-        return ['index', 'edit', 'new', 'export', 'duplicate'];
+        return ['index', 'edit', 'new', 'export', 'duplicate', 'inlineEdit'];
     }
 
     public function testFormShowsSaveButNotDelete(): void
