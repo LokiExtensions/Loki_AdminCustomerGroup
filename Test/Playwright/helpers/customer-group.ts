@@ -1,5 +1,7 @@
 import {expect, Locator, Page} from '@playwright/test';
-import {gotoMenuLink} from './admin';
+import {readFileSync} from 'node:fs';
+import {parseCsv} from './csv';
+import {gotoMenuLink, sql} from './admin';
 import {lokiGrid, lokiSearch, lokiUpdate, waitForLokiForm, waitForLokiGrid} from './grid';
 
 export async function openGrid(page: Page): Promise<void> {
@@ -129,4 +131,49 @@ export function answerDialogs(page: Page, accept: boolean): string[] {
 
 export function anyMessage(page: Page, text: string | RegExp): Locator {
     return page.getByText(text).filter({visible: true}).first();
+}
+
+export async function exportCsv(page: Page): Promise<{filename: string; rows: string[][]}> {
+    let download;
+    for (let attempt = 0; attempt < 3 && !download; attempt++) {
+        await lokiGrid(page).locator('[data-role="export-toggle"]').press('Enter');
+        const downloadPromise = page.waitForEvent('download', {timeout: 30_000}).catch(() => null);
+        await lokiGrid(page).locator('[data-export="csv"]').press('Enter');
+        download = await downloadPromise;
+    }
+    expect(download, 'CSV download should start').toBeTruthy();
+    return {filename: download!.suggestedFilename(), rows: parseCsv(readFileSync(await download!.path(), 'utf8'))};
+}
+
+export async function setFilters(page: Page, filters: {
+    website?: string; countFrom?: string; countTo?: string; taxClassId?: string; name?: string;
+}): Promise<void> {
+    const grid = lokiGrid(page);
+    if (await grid.getByRole('button', {name: 'Apply Filters', exact: true}).isHidden()) {
+        await grid.getByRole('button', {name: /Filters/}).click();
+    }
+    if (filters.website !== undefined) {
+        await grid.getByRole('combobox', {name: 'Excluded Website(s)', exact: true}).selectOption({label: filters.website});
+    }
+    if (filters.countFrom !== undefined) {
+        await grid.getByLabel('From Customers').fill(filters.countFrom);
+        await grid.getByLabel('From Customers').blur();
+    }
+    if (filters.countTo !== undefined) {
+        await grid.getByLabel('To Customers').fill(filters.countTo);
+        await grid.getByLabel('To Customers').blur();
+    }
+    if (filters.taxClassId !== undefined) {
+        await grid.getByRole('combobox', {name: 'Tax Class', exact: true}).selectOption(filters.taxClassId);
+    }
+    if (filters.name !== undefined) {
+        await grid.getByRole('textbox', {name: 'Group', exact: true}).fill(filters.name);
+        await grid.getByRole('textbox', {name: 'Group', exact: true}).blur();
+    }
+    await lokiUpdate(page, () => grid.getByRole('button', {name: 'Apply Filters', exact: true}).click());
+}
+
+export function excludeWebsites(groupIds: string[], websiteId: string): void {
+    sql('INSERT INTO customer_group_excluded_website (customer_group_id, website_id) VALUES '
+        + groupIds.map(id => `(${Number(id)}, ${Number(websiteId)})`).join(','));
 }

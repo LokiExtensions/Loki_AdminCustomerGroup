@@ -1,21 +1,6 @@
-import {Page} from '@playwright/test';
-import {readFileSync} from 'node:fs';
 import {expect, GroupRow, test} from './helpers/fixture';
-import {parseCsv} from './helpers/csv';
-import {applyFilters, nextPage, openGrid} from './helpers/customer-group';
+import {applyFilters, exportCsv, nextPage, openGrid} from './helpers/customer-group';
 import {lokiGrid, lokiRowIds, lokiSearch, lokiSort, lokiTotal} from './helpers/grid';
-
-async function exportCsv(page: Page): Promise<{filename: string; rows: string[][]}> {
-    let download;
-    for (let attempt = 0; attempt < 3 && !download; attempt++) {
-        await lokiGrid(page).locator('[data-role="export-toggle"]').press('Enter');
-        const downloadPromise = page.waitForEvent('download', {timeout: 30_000}).catch(() => null);
-        await lokiGrid(page).locator('[data-export="csv"]').press('Enter');
-        download = await downloadPromise;
-    }
-    expect(download, 'CSV download should start').toBeTruthy();
-    return {filename: download!.suggestedFilename(), rows: parseCsv(readFileSync(await download!.path(), 'utf8'))};
-}
 
 function cell(value: string): string {
     return /^[=+\-@]/.test(value) ? `'${value}` : value;

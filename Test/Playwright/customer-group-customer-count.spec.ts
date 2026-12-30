@@ -1,7 +1,7 @@
 import {Page} from '@playwright/test';
 import {expect, test} from './helpers/fixture';
 import {adminLogin, gotoMenuLink, seedLimitedAdmin} from './helpers/admin';
-import {cell, openGrid, setPageSize} from './helpers/customer-group';
+import {cell, excludeWebsites, openGrid, setFilters, setPageSize} from './helpers/customer-group';
 import {coreGrid, lokiGrid, lokiRowIds, lokiSearch, lokiSort, lokiTotal, lokiUpdate, waitForCoreGrid} from './helpers/grid';
 
 test.use({actionTimeout: 20_000});
@@ -56,6 +56,23 @@ test.describe('Loki customer group customer count', () => {
         await filterCount(page, '0', '0');
         await expect.poll(() => lokiTotal(page)).toBe(groupData.groups.length - 2);
         expect(await lokiRowIds(page)).not.toContain(many.id);
+    });
+
+    test('keeps the count range when a later column filter is added', async ({page, groupData}) => {
+        test.fail(true, 'Loki_AdminComponents flattens a range filter to a string when another filter changes (FINDINGS S1)');
+        const [many, one] = groupData.groups;
+        const website = groupData.websites[0];
+        excludeWebsites([many.id, one.id], website.id);
+        groupData.addCustomers(many.id, 3);
+        groupData.addCustomers(one.id, 1);
+
+        await openGrid(page);
+        await lokiSearch(page, groupData.marker);
+        await filterCount(page, '2', '');
+        await expect.poll(() => lokiTotal(page)).toBe(1);
+        await setFilters(page, {website: website.name});
+        await expect.poll(() => lokiTotal(page)).toBe(1);
+        expect(await lokiRowIds(page)).toEqual([many.id]);
     });
 
     test('links to the customer grid filtered on the group and keeps other filters', async ({page, groupData}) => {
