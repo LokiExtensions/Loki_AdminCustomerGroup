@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Test\Integration\Controller\Adminhtml\Index;
 
 use Loki\AdminCustomerGroup\Test\Integration\Acl\LimitedAdmin;
-use Magento\TestFramework\Fixture\AppArea;
-use Magento\TestFramework\Fixture\DbIsolation;
+use Magento\Framework\App\ResourceConnection;
+use Magento\TestFramework\Helper\Bootstrap;
 use Magento\TestFramework\TestCase\AbstractBackendController;
 
-#[AppArea('adminhtml')]
-#[DbIsolation(true)]
 abstract class RoleControllerTestCase extends AbstractBackendController
 {
     private const GET_ROUTES = [
@@ -34,6 +32,11 @@ abstract class RoleControllerTestCase extends AbstractBackendController
 
     protected function _getAdminCredentials()
     {
+        self::assertGreaterThan(
+            0,
+            Bootstrap::getObjectManager()->get(ResourceConnection::class)->getConnection()->getTransactionLevel(),
+            'Role tests must run inside DbIsolation: put the attributes on the concrete test class, they are not inherited'
+        );
         $roleId = LimitedAdmin::createRole([...LimitedAdmin::PARENT_RESOURCES, ...$this->grantedResources()]);
         return ['user' => LimitedAdmin::createUser($roleId), 'password' => LimitedAdmin::PASSWORD];
     }
