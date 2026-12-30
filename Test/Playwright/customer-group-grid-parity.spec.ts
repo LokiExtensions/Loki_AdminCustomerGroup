@@ -27,11 +27,17 @@ test.describe('Loki customer groups grid has parity with the core customer_group
     });
 
     test('sorting by group name is shared with the core grid', async ({page}) => {
-        await lokiSort(page, 'customer_group_code', 'DESC');
-        const lokiIds = await lokiRowIds(page);
+        try {
+            await lokiSort(page, 'customer_group_code', 'DESC');
+            const lokiIds = await lokiRowIds(page);
 
-        await gotoMenuLink(page, CORE_MENU);
-        expect(await coreRowIds(page, NAMESPACE, false)).toEqual(lokiIds);
+            await gotoMenuLink(page, CORE_MENU);
+            expect(await coreRowIds(page, NAMESPACE, false)).toEqual(lokiIds);
+        } finally {
+            await gotoMenuLink(page, LOKI_MENU);
+            await waitForLokiGrid(page);
+            await lokiSort(page, 'customer_group_id', 'ASC');
+        }
     });
 
     test('the create button and edit action open the Loki form', async ({page}) => {
