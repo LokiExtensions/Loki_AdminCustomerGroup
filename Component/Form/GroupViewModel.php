@@ -1,0 +1,24 @@
+<?php declare(strict_types=1);
+
+namespace Loki\AdminCustomerGroup\Component\Form;
+
+use Loki\AdminComponents\Component\Form\FormViewModel;
+
+class GroupViewModel extends FormViewModel
+{
+    public function getJsComponentName(): ?string
+    {
+        return 'LokiAdminCustomerGroupForm';
+    }
+
+    public function getJsData(): array
+    {
+        $data = parent::getJsData();
+        $data['deleteConfirmationMessage'] = (string)__(
+            'Delete customer group "%1" (ID %2)? Customers in this group will be reassigned to their default group.',
+            (string)($data['item']['code'] ?? ''),
+            (string)($data['item']['id'] ?? '')
+        );
+        return $data;
+    }
+}

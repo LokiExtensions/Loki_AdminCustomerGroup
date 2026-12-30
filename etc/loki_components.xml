@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <components xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Loki_Components:etc/loki_components.xsd">
     <component name="loki_customer_group.grid" group="loki_admin.grid"/>
+    <component name="loki_customer_group.form" group="loki_admin.form"
+               viewModel="Loki\AdminCustomerGroup\Component\Form\GroupViewModel"
+               repository="Loki\AdminCustomerGroup\Component\Form\GroupRepository"/>
 </components>

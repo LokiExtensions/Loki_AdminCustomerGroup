@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="loki_admin_components_form"/>
+    <body>
+        <referenceBlock name="loki.script.component">
+            <block name="loki-customer-group.script.component.form"
+                   template="Loki_AdminCustomerGroup::script/component/group-form.phtml"/>
+        </referenceBlock>
+        <referenceContainer name="content">
+            <block name="loki_customer_group.form" template="Loki_AdminComponents::form.phtml">
+                <arguments>
+                    <argument name="acl_resource" xsi:type="string">Magento_Customer::group</argument>
+                    <argument name="save_acl_resource" xsi:type="string">Magento_Customer::group</argument>
+                    <argument name="delete_acl_resource" xsi:type="string">Magento_Customer::group</argument>
+                    <argument name="provider" xsi:type="string">Loki\AdminCustomerGroup\Form\GroupProvider</argument>
+                    <argument name="index_url" xsi:type="string">loki_customer_group/index/index</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>
