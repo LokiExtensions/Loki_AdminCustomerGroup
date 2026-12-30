@@ -34,6 +34,20 @@ class GridColumnsTest extends TestCase
         parent::tearDown();
     }
 
+    public function testCollectionKeepsTheConfigurationAndEventNamesOfTheCoreGridCollection(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $loki = $objectManager->create(Collection::class);
+        $core = $objectManager->create(\Magento\Customer\Model\ResourceModel\Group\Grid\Collection::class);
+
+        foreach (['_eventPrefix', '_eventObject'] as $property) {
+            self::assertSame($this->read($core, $property), $this->read($loki, $property));
+        }
+        self::assertSame('customer_group_grid_collection', $this->read($loki, '_eventPrefix'));
+        self::assertSame($core->getMainTable(), $loki->getMainTable());
+        self::assertSame(get_class($core->getResource()), get_class($loki->getResource()));
+    }
+
     public function testCustomerCountIsAggregatedPerGroupAndZeroWithoutCustomers(): void
     {
         $ids = $this->createGroupsWithCustomers(['A' => 3, 'B' => 0, 'C' => 1]);
@@ -164,7 +178,8 @@ class GridColumnsTest extends TestCase
     public function testExcludedWebsiteFilterRejectsNonNumericValues(): void
     {
         $collection = $this->getCollection([]);
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(\Magento\Framework\Exception\LocalizedException::class);
+        $this->expectExceptionMessage('Invalid excluded website filter.');
         $collection->addFieldToFilter('excluded_websites', ['eq' => '1 OR 1=1']);
     }
 
@@ -267,5 +282,12 @@ class GridColumnsTest extends TestCase
         $extension->setExcludeWebsiteIds($websiteIds);
         $group->setExtensionAttributes($extension);
         $repository->save($group);
+    }
+
+    private function read(object $object, string $property): mixed
+    {
+        $class = \Magento\Framework\Model\ResourceModel\Db\Collection\AbstractCollection::class;
+
+        return (new \ReflectionProperty($class, $property))->getValue($object);
     }
 }

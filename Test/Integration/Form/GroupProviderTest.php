@@ -109,8 +109,8 @@ class GroupProviderTest extends TestCase
             try {
                 $denied();
                 self::fail('A view-only role performed a write action.');
-            } catch (LocalizedException) {
-                self::assertTrue(true);
+            } catch (LocalizedException $exception) {
+                self::assertSame('You are not allowed to perform this customer group action.', $exception->getMessage());
             }
         }
         self::assertSame('Loki view only group', $writer->getItem((int)$item->getId())->getData('code'));
@@ -131,8 +131,8 @@ class GroupProviderTest extends TestCase
         try {
             $deleter->saveItem($item);
             self::fail('A role without save permission saved a group.');
-        } catch (LocalizedException) {
-            self::assertTrue(true);
+        } catch (LocalizedException $exception) {
+            self::assertSame('You are not allowed to perform this customer group action.', $exception->getMessage());
         }
         $deleter->deleteItem($item);
         $this->expectException(\Magento\Framework\Exception\NoSuchEntityException::class);

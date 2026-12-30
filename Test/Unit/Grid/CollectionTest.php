@@ -142,7 +142,8 @@ class CollectionTest extends TestCase
         $filter = $this->createMock(Select::class);
         $filter->expects(self::never())->method('where');
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(\Magento\Framework\Exception\LocalizedException::class);
+        $this->expectExceptionMessage('Invalid excluded website filter.');
         $this->collection(false, $filter)->addFieldToFilter('excluded_websites', $condition);
     }
 

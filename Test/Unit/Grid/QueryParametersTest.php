@@ -6,6 +6,7 @@ namespace Loki\AdminCustomerGroup\Test\Unit\Grid;
 
 use Loki\AdminCustomerGroup\Grid\QueryParameters;
 use Magento\Framework\Exception\LocalizedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class QueryParametersTest extends TestCase
@@ -27,7 +28,14 @@ class QueryParametersTest extends TestCase
         self::assertArrayNotHasKey('selected', $result);
     }
 
-    public function testRejectsUnexpectedFieldsAndNonScalarInputs(): void
+    #[DataProvider('invalidParameters')]
+    public function testRejectsUnexpectedFieldsAndNonScalarInputs(array $params): void
+    {
+        $this->expectException(LocalizedException::class);
+        (new QueryParameters())->normalize($params);
+    }
+
+    public static function invalidParameters(): array
     {
         $invalid = [
             ['search' => []],
@@ -46,14 +54,8 @@ class QueryParametersTest extends TestCase
             ['sorting' => ['field' => 'password_hash', 'direction' => 'asc']],
             ['sorting' => ['field' => 'customer_group_id', 'direction' => []]]
         ];
-        foreach ($invalid as $params) {
-            try {
-                (new QueryParameters())->normalize($params);
-                self::fail('Invalid parameters were accepted.');
-            } catch (LocalizedException) {
-                self::assertTrue(true);
-            }
-        }
+
+        return array_map(static fn (array $params): array => [$params], $invalid);
     }
 
     public function testAcceptsCustomerCountAndExcludedWebsiteParameters(): void
@@ -90,14 +92,20 @@ class QueryParametersTest extends TestCase
             $parameters->normalize(['filters' => ['customer_group_code' => $long]])['filters']['customer_group_code']
         );
 
-        foreach ([['search' => $long . 'a'], ['filters' => ['customer_group_code' => $long . 'a']]] as $input) {
-            try {
-                $parameters->normalize($input);
-                self::fail('Accepted too long text.');
-            } catch (LocalizedException) {
-                self::assertTrue(true);
-            }
-        }
+    }
+
+    #[DataProvider('tooLongText')]
+    public function testTextLongerThanTheMaximumIsRejected(array $input): void
+    {
+        $this->expectException(LocalizedException::class);
+        (new QueryParameters())->normalize($input);
+    }
+
+    public static function tooLongText(): array
+    {
+        $long = str_repeat('a', 256);
+
+        return [[['search' => $long]], [['filters' => ['customer_group_code' => $long]]]];
     }
 
     public function testNumericFiltersAcceptIntegersAndUpToTenDigits(): void
@@ -120,15 +128,15 @@ class QueryParametersTest extends TestCase
         $parameters->normalize(['filters' => ['excluded_websites' => '12345678901']]);
     }
 
-    public function testRangeBoundsMustBeScalarValues(): void
+    #[DataProvider('nonScalarBounds')]
+    public function testRangeBoundsMustBeScalarValues(mixed $bound): void
     {
-        foreach ([[1], [], true, null] as $bound) {
-            try {
-                (new QueryParameters())->normalize(['filters' => ['customer_count' => ['from' => $bound]]]);
-                self::fail('Accepted bound ' . json_encode($bound));
-            } catch (LocalizedException) {
-                self::assertTrue(true);
-            }
-        }
+        $this->expectException(LocalizedException::class);
+        (new QueryParameters())->normalize(['filters' => ['customer_count' => ['from' => $bound]]]);
+    }
+
+    public static function nonScalarBounds(): array
+    {
+        return ['list' => [[1]], 'empty list' => [[]], 'bool' => [true], 'null' => [null]];
     }
 }

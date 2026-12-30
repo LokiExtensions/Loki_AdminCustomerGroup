@@ -6,6 +6,7 @@ namespace Loki\AdminCustomerGroup\Grid;
 
 use Magento\Customer\Model\ResourceModel\Group\Grid\Collection as GroupGridCollection;
 use Magento\Framework\DB\Select;
+use Magento\Framework\Exception\LocalizedException;
 
 class Collection extends GroupGridCollection
 {
@@ -135,7 +136,7 @@ class Collection extends GroupGridCollection
         $ids = [];
         foreach ($values as $value) {
             if ((!is_int($value) && !is_string($value)) || !ctype_digit((string)$value)) {
-                throw new \InvalidArgumentException('Excluded website filters need website IDs.');
+                throw new LocalizedException(__('Invalid excluded website filter.'));
             }
             $ids[] = (int)$value;
         }
