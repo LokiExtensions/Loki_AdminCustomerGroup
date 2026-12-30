@@ -4,10 +4,13 @@
     "sequence": [
         "Loki_AdminComponents",
         "Loki_Components",
+        "Magento_Authorization",
         "Magento_Backend",
         "Magento_Customer",
         "Magento_Store",
-        "Magento_Tax"
+        "Magento_Tax",
+        "Magento_Ui",
+        "Magento_User"
     ],
     "phpcs_severity": "6",
     "phpstan_level": "1",
