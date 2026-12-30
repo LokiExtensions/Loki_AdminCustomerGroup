@@ -2,6 +2,7 @@
 
 namespace Loki\AdminCustomerGroup\Test\Integration\Form;
 
+use Loki\AdminCustomerGroup\Acl\Resources;
 use Loki\AdminCustomerGroup\Form\GroupProvider;
 use Magento\Customer\Api\GroupRepositoryInterface;
 use Magento\Framework\AuthorizationInterface;
@@ -16,10 +17,12 @@ use PHPUnit\Framework\TestCase;
  */
 class GroupProviderTest extends TestCase
 {
-    private function getProvider(bool $allowed = true): GroupProvider
+    private function getProvider(bool|array $allowed = true): GroupProvider
     {
         $authorization = $this->createMock(AuthorizationInterface::class);
-        $authorization->method('isAllowed')->with('Magento_Customer::group')->willReturn($allowed);
+        $authorization->method('isAllowed')->willReturnCallback(
+            static fn (string $resource): bool => is_array($allowed) ? in_array($resource, $allowed, true) : $allowed
+        );
         return Bootstrap::getObjectManager()->create(GroupProvider::class, ['authorization' => $authorization]);
     }
 
@@ -78,16 +81,62 @@ class GroupProviderTest extends TestCase
         ]));
     }
 
-    public function testReadRequiresGroupAcl(): void
+    public function testReadRequiresViewAcl(): void
     {
         $this->expectException(LocalizedException::class);
         $this->getProvider(false)->getItem(0);
     }
 
-    public function testSaveRequiresGroupAcl(): void
+    public function testSaveRequiresSaveAcl(): void
     {
         $this->expectException(LocalizedException::class);
         $this->getProvider(false)->saveItem(new DataObject(['code' => 'Denied', 'tax_class_id' => 3]));
+    }
+
+    public function testViewOnlyRoleCanReadButNeitherSaveNorDelete(): void
+    {
+        $writer = $this->getProvider();
+        $item = new DataObject(['code' => 'Loki view only group', 'tax_class_id' => 3]);
+        $writer->saveItem($item);
+        $viewer = $this->getProvider([Resources::VIEW]);
+        self::assertSame('Loki view only group', $viewer->getItem((int)$item->getId())->getData('code'));
+        $viewer->getForm();
+        foreach ([
+            fn () => $viewer->saveItem($item),
+            fn () => $viewer->deleteItem($item),
+            fn () => $viewer->createItem(),
+        ] as $denied) {
+            try {
+                $denied();
+                self::fail('A view-only role performed a write action.');
+            } catch (LocalizedException) {
+                self::assertTrue(true);
+            }
+        }
+        self::assertSame('Loki view only group', $writer->getItem((int)$item->getId())->getData('code'));
+    }
+
+    public function testSaveWithoutDeleteAndDeleteWithoutSaveAreSeparated(): void
+    {
+        $saver = $this->getProvider([Resources::VIEW, Resources::SAVE]);
+        $item = new DataObject(['code' => 'Loki save only group', 'tax_class_id' => 3]);
+        $saver->saveItem($item);
+        try {
+            $saver->deleteItem($item);
+            self::fail('A role without delete permission deleted a group.');
+        } catch (LocalizedException) {
+            self::assertSame('Loki save only group', $saver->getItem((int)$item->getId())->getData('code'));
+        }
+        $deleter = $this->getProvider([Resources::VIEW, Resources::DELETE]);
+        try {
+            $deleter->saveItem($item);
+            self::fail('A role without save permission saved a group.');
+        } catch (LocalizedException) {
+            self::assertTrue(true);
+        }
+        $deleter->deleteItem($item);
+        $this->expectException(\Magento\Framework\Exception\NoSuchEntityException::class);
+        $saver->getItem((int)$item->getId());
     }
 
     public function testWebsiteExclusionsRoundTripAndClear(): void

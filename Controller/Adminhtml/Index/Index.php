@@ -2,14 +2,12 @@
 
 namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 
-use Magento\Backend\App\Action;
+use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\View\Result\Page;
 
-class Index extends Action implements HttpGetActionInterface
+class Index extends AbstractGroupAction implements HttpGetActionInterface
 {
-    public const ADMIN_RESOURCE = 'Magento_Customer::group';
-
     public function execute(): Page
     {
         /** @var Page $resultPage */

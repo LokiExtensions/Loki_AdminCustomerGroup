@@ -6,6 +6,7 @@
                 <item name="customer/group/index" xsi:type="string">loki_customer_group/index/index</item>
                 <item name="customer/group/edit" xsi:type="string">loki_customer_group/index/edit</item>
                 <item name="customer/group/new" xsi:type="string">loki_customer_group/index/edit</item>
+                <item name="customer/group/delete" xsi:type="string">loki_customer_group/index/delete</item>
             </argument>
         </arguments>
     </type>

@@ -2,6 +2,7 @@
 
 namespace Loki\AdminCustomerGroup\Test\Integration\Controller\Adminhtml\Index;
 
+use Loki\AdminCustomerGroup\Acl\Resources;
 use Magento\TestFramework\TestCase\AbstractBackendController;
 
 /**
@@ -12,7 +13,7 @@ class IndexTest extends AbstractBackendController
     protected function setUp(): void
     {
         parent::setUp();
-        $this->resource = 'Magento_Customer::group';
+        $this->resource = Resources::VIEW;
         $this->uri = 'backend/loki_customer_group/index/index';
     }
 

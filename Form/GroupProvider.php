@@ -5,6 +5,7 @@ namespace Loki\AdminCustomerGroup\Form;
 use Loki\AdminComponents\Form\Form;
 use Loki\AdminComponents\Form\FormBuilder;
 use Loki\AdminComponents\Provider\FormProviderInterface;
+use Loki\AdminCustomerGroup\Acl\Resources;
 use Magento\Customer\Api\Data\GroupExtensionInterfaceFactory;
 use Magento\Customer\Api\Data\GroupInterfaceFactory;
 use Magento\Customer\Api\GroupExcludedWebsiteRepositoryInterface;
@@ -35,7 +36,7 @@ class GroupProvider implements FormProviderInterface
 
     public function getForm(): Form
     {
-        $this->authorize();
+        $this->authorize(Resources::VIEW);
         $form = $this->formBuilder->createForm('customer_group');
         $name = $this->formBuilder->createField(
             'code',
@@ -96,7 +97,7 @@ class GroupProvider implements FormProviderInterface
 
     public function getItem(int|string $identifier): DataObject
     {
-        $this->authorize();
+        $this->authorize(Resources::VIEW);
         $id = $this->validateId($identifier);
         $group = $this->groupRepository->getById($id);
         return new DataObject([
@@ -109,7 +110,7 @@ class GroupProvider implements FormProviderInterface
 
     public function createItem(): DataObject
     {
-        $this->authorize();
+        $this->authorize(Resources::SAVE);
         return new DataObject([
             'id' => null,
             'code' => '',
@@ -120,7 +121,7 @@ class GroupProvider implements FormProviderInterface
 
     public function saveItem(DataObject $item): void
     {
-        $this->authorize();
+        $this->authorize(Resources::SAVE);
         $id = $item->getId() === null ? null : $this->validateId($item->getId());
         $group = $id === null ? $this->groupFactory->create() : $this->groupRepository->getById($id);
         $code = $id === 0 ? $group->getCode() : $item->getData('code');
@@ -159,14 +160,14 @@ class GroupProvider implements FormProviderInterface
 
     public function deleteItem(DataObject $item): void
     {
-        $this->authorize();
+        $this->authorize(Resources::DELETE);
         $this->groupRepository->deleteById($this->validateId($item->getId()));
     }
 
-    private function authorize(): void
+    private function authorize(string $resource): void
     {
-        if (!$this->authorization->isAllowed('Magento_Customer::group')) {
-            throw new LocalizedException(__('You are not allowed to manage customer groups.'));
+        if (!$this->authorization->isAllowed($resource)) {
+            throw new LocalizedException(__('You are not allowed to perform this customer group action.'));
         }
     }
 }

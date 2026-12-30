@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 
+use Loki\AdminCustomerGroup\Acl\Resources;
+use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
 use Loki\AdminCustomerGroup\Grid\BulkDelete;
 use Loki\AdminCustomerGroup\Grid\FilteredCollection;
 use Loki\AdminCustomerGroup\Grid\SelectedIds;
-use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\Result\Redirect;
@@ -15,9 +16,9 @@ use Magento\Framework\Data\Form\FormKey\Validator;
 use Magento\Framework\Exception\LocalizedException;
 use Psr\Log\LoggerInterface;
 
-class MassDelete extends Action implements HttpPostActionInterface
+class MassDelete extends AbstractGroupAction implements HttpPostActionInterface
 {
-    public const ADMIN_RESOURCE = 'Magento_Customer::group';
+    public const ADMIN_RESOURCE = Resources::DELETE;
 
     public function __construct(
         Context $context,

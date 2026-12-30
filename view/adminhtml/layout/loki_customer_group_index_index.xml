@@ -8,7 +8,15 @@
                     <argument name="ui_component" xsi:type="string">loki_customer_group_listing</argument>
                     <argument name="namespace" xsi:type="string">customer_group_listing</argument>
                     <argument name="ui_component_route" xsi:type="string">customer/group</argument>
-                    <argument name="acl_resource" xsi:type="string">Magento_Customer::group</argument>
+                    <argument name="acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_view</argument>
+                    <argument name="mass_actions" xsi:type="array">
+                        <item name="delete" xsi:type="array">
+                            <item name="label" xsi:type="string" translate="true">Delete</item>
+                            <item name="url" xsi:type="string">loki_customer_group/index/massDelete</item>
+                            <item name="confirm" xsi:type="string" translate="true">Delete the selected customer groups? Protected groups will be kept.</item>
+                            <item name="acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_delete</item>
+                        </item>
+                    </argument>
                     <argument name="export_options" xsi:type="array">
                         <item name="csv" xsi:type="array">
                             <item name="value" xsi:type="string">csv</item>

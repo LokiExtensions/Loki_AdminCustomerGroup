@@ -9,9 +9,9 @@
         <referenceContainer name="content">
             <block name="loki_customer_group.form" template="Loki_AdminComponents::form.phtml">
                 <arguments>
-                    <argument name="acl_resource" xsi:type="string">Magento_Customer::group</argument>
-                    <argument name="save_acl_resource" xsi:type="string">Magento_Customer::group</argument>
-                    <argument name="delete_acl_resource" xsi:type="string">Magento_Customer::group</argument>
+                    <argument name="acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_view</argument>
+                    <argument name="save_acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_save</argument>
+                    <argument name="delete_acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_delete</argument>
                     <argument name="provider" xsi:type="string">Loki\AdminCustomerGroup\Form\GroupProvider</argument>
                     <argument name="index_url" xsi:type="string">loki_customer_group/index/index</argument>
                 </arguments>

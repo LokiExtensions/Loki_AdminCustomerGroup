@@ -38,7 +38,17 @@ bin/magento cache:clean
 ```
 
 ## Permissions
-The grid, forms, export and deletion operations require `Magento_Customer::group`, like the core interface. Write requests require a valid admin form key.
+The module adds three resources under **Customers > Customer Groups** in the role editor, nested below the core `Magento_Customer::group`:
+
+| Resource | Allows |
+|---|---|
+| `Loki_AdminCustomerGroup::group_view` | Menu item, grid, search, filters, form (read-only) and CSV export |
+| `Loki_AdminCustomerGroup::group_save` | Create and save groups |
+| `Loki_AdminCustomerGroup::group_delete` | Delete a group from the form or the grid and bulk delete |
+
+Save and delete need the view resource as well. The Loki grid and form hide buttons and actions that the administrator may not use; the server checks every request independently. Write requests also require a valid admin form key.
+
+`setup:upgrade` copies the permission of `Magento_Customer::group` to the three resources for existing roles, so these roles keep their access. Magento itself denies a resource without a stored rule for any role that has an explicit deny rule, which is why this copy is needed. Native **Customers > Customer Groups** still depends on `Magento_Customer::group` only.
 
 ## Acceptance coverage
 

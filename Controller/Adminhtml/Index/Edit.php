@@ -2,24 +2,29 @@
 
 namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 
-use Magento\Backend\App\Action;
-use Magento\Backend\App\Action\Context;
+use Loki\AdminCustomerGroup\Acl\Resources;
+use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
 use Loki\AdminCustomerGroup\Form\GroupProvider;
+use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\Controller\ResultInterface;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Module\Manager;
 
-class Edit extends Action implements HttpGetActionInterface
+class Edit extends AbstractGroupAction implements HttpGetActionInterface
 {
-    public const ADMIN_RESOURCE = 'Magento_Customer::group';
-
     public function __construct(
         Context $context,
         private readonly GroupProvider $provider,
         private readonly Manager $moduleManager,
     ) {
         parent::__construct($context);
+    }
+
+    protected function _isAllowed(): bool
+    {
+        return parent::_isAllowed()
+            && ($this->getRequest()->getParam('id') !== null || $this->_authorization->isAllowed(Resources::SAVE));
     }
 
     public function execute(): ResultInterface

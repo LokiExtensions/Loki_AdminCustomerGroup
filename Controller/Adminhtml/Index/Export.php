@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 
 use Loki\AdminCustomerGroup\Grid\CsvExport;
-use Magento\Backend\App\Action;
+use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\App\Filesystem\DirectoryList;
@@ -14,10 +14,8 @@ use Magento\Framework\Data\Form\FormKey\Validator;
 use Magento\Framework\Exception\LocalizedException;
 use Psr\Log\LoggerInterface;
 
-class Export extends Action implements HttpPostActionInterface
+class Export extends AbstractGroupAction implements HttpPostActionInterface
 {
-    public const ADMIN_RESOURCE = 'Magento_Customer::group';
-
     public function __construct(
         Context $context,
         private readonly CsvExport $csvExport,

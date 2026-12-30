@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Loki\AdminCustomerGroup\Test\Unit\Ui\Component\Listing\Column;
+
+use Loki\AdminCustomerGroup\Acl\Resources;
+use Loki\AdminCustomerGroup\Ui\Component\Listing\Column\GroupActions;
+use Magento\Customer\Api\GroupManagementInterface;
+use Magento\Framework\AuthorizationInterface;
+use Magento\Framework\Escaper;
+use Magento\Framework\UrlInterface;
+use Magento\Framework\View\Element\UiComponent\ContextInterface;
+use Magento\Framework\View\Element\UiComponent\Processor;
+use Magento\Framework\View\Element\UiComponentFactory;
+use PHPUnit\Framework\TestCase;
+
+class GroupActionsTest extends TestCase
+{
+    public function testDeleteActionIsRemovedWithoutDeletePermission(): void
+    {
+        $items = $this->prepare(false)['data']['items'];
+        self::assertSame(['edit'], array_keys($items[0]['actions']));
+        self::assertSame(['edit'], array_keys($items[1]['actions']));
+    }
+
+    public function testDeleteActionIsKeptWithDeletePermission(): void
+    {
+        $items = $this->prepare(true)['data']['items'];
+        self::assertSame(['edit', 'delete'], array_keys($items[1]['actions']));
+    }
+
+    public function testDataSourceWithoutItemsIsReturnedUntouched(): void
+    {
+        self::assertSame(['data' => []], $this->createColumn(false)->prepareDataSource(['data' => []]));
+    }
+
+    private function prepare(bool $canDelete): array
+    {
+        return $this->createColumn($canDelete)->prepareDataSource(['data' => ['items' => [
+            ['customer_group_id' => 0, 'customer_group_code' => 'NOT LOGGED IN'],
+            ['customer_group_id' => 5, 'customer_group_code' => 'Wholesale'],
+        ]]]);
+    }
+
+    private function createColumn(bool $canDelete): GroupActions
+    {
+        $context = $this->createStub(ContextInterface::class);
+        $context->method('getProcessor')->willReturn($this->createStub(Processor::class));
+        $urlBuilder = $this->createStub(UrlInterface::class);
+        $urlBuilder->method('getUrl')->willReturn('http://example.test/');
+        $escaper = $this->createStub(Escaper::class);
+        $escaper->method('escapeHtml')->willReturnArgument(0);
+        $authorization = $this->createMock(AuthorizationInterface::class);
+        $authorization->method('isAllowed')->willReturnCallback(
+            static fn (string $resource): bool => $canDelete && $resource === Resources::DELETE
+        );
+        $groupManagement = $this->createStub(GroupManagementInterface::class);
+        $groupManagement->method('isReadonly')->willReturnCallback(static fn ($id): bool => (int)$id === 0);
+
+        return new GroupActions(
+            $context,
+            $this->createStub(UiComponentFactory::class),
+            $urlBuilder,
+            $escaper,
+            $authorization,
+            [],
+            ['name' => 'actions'],
+            $groupManagement
+        );
+    }
+}

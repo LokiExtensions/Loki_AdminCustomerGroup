@@ -7,7 +7,12 @@
     </argument>
     <settings>
         <buttons>
-            <button name="add" class="Magento\Customer\Block\Adminhtml\Group\AddCustomerGroupButton"/>
+            <button name="add">
+                <url path="customer/group/new"/>
+                <class>primary</class>
+                <label translate="true">Add New Customer Group</label>
+                <aclResource>Loki_AdminCustomerGroup::group_save</aclResource>
+            </button>
         </buttons>
         <spinner>customer_group_columns</spinner>
         <deps>
@@ -21,7 +26,7 @@
             </storageConfig>
             <updateUrl path="mui/index/render"/>
         </settings>
-        <aclResource>Magento_Customer::group</aclResource>
+        <aclResource>Loki_AdminCustomerGroup::group_view</aclResource>
         <dataProvider class="LokiCustomerGroupDataProvider" name="loki_customer_group_listing_data_source">
             <settings>
                 <requestFieldName>id</requestFieldName>
@@ -34,19 +39,7 @@
         <columnsControls name="columns_controls"/>
         <filterSearch name="fulltext"/>
         <filters name="listing_filters"/>
-        <massaction name="listing_massaction">
-            <action name="delete">
-                <settings>
-                    <url path="loki_customer_group/index/massDelete"/>
-                    <type>delete</type>
-                    <label translate="true">Delete</label>
-                    <confirm>
-                        <message translate="true">Delete the selected customer groups? Protected groups will be kept.</message>
-                        <title translate="true">Delete customer groups</title>
-                    </confirm>
-                </settings>
-            </action>
-        </massaction>
+        <massaction name="listing_massaction"/>
         <paging name="listing_paging"/>
     </listingToolbar>
     <columns name="customer_group_columns">
@@ -76,7 +69,7 @@
                 <label translate="true">Tax Class</label>
             </settings>
         </column>
-        <actionsColumn name="actions" class="Magento\Customer\Ui\Component\Listing\Column\GroupActions">
+        <actionsColumn name="actions" class="Loki\AdminCustomerGroup\Ui\Component\Listing\Column\GroupActions">
             <settings>
                 <indexField>customer_group_id</indexField>
             </settings>

@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Loki\AdminCustomerGroup\Test\Integration\Controller\Adminhtml\Index;
+
+use Loki\AdminCustomerGroup\Acl\Resources;
+
+class FullAccessRoleTest extends RoleControllerTestCase
+{
+    protected function grantedResources(): array
+    {
+        return [Resources::VIEW, Resources::SAVE, Resources::DELETE];
+    }
+
+    protected function allowedEndpoints(): array
+    {
+        return ['index', 'edit', 'new', 'export', 'massDelete', 'delete'];
+    }
+
+    public function testGridAndFormShowEveryControl(): void
+    {
+        $this->dispatch('backend/loki_customer_group/index/index');
+        $body = (string)$this->getResponse()->getBody();
+        self::assertStringContainsString('Add New Customer Group', $body);
+        self::assertStringContainsString('loki_customer_group/index/massDelete', $body);
+        self::assertStringContainsString('loki_customer_group/index/delete', $body);
+    }
+
+    public function testFormShowsSaveAndDelete(): void
+    {
+        $this->dispatch('backend/loki_customer_group/index/edit/id/1');
+        $body = (string)$this->getResponse()->getBody();
+        self::assertStringContainsString('<span>Save Customer Group</span>', $body);
+        self::assertStringContainsString('<span>Delete</span>', $body);
+    }
+}

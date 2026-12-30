@@ -24,7 +24,7 @@ class GroupViewModelTest extends TestCase
         $component->method('getRepository')->willReturn($repository);
         $component->method('getJsPropertyResolver')->willReturn(new JsPropertyResolver());
         $block = (new \ReflectionClass(Template::class))->newInstanceWithoutConstructor();
-        $block->setData('acl_resource', 'Magento_Customer::group');
+        $block->setData('acl_resource', 'Loki_AdminCustomerGroup::group_view');
         $viewModel = $this->createPartialMock(GroupViewModel::class, ['getFieldsets', 'getIndexUrl']);
         $viewModel->setComponent($component);
         $viewModel->setBlock($block);

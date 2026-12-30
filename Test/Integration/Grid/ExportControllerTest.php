@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Loki\AdminCustomerGroup\Test\Integration\Grid;
 
+use Loki\AdminCustomerGroup\Acl\Resources;
 use Magento\Framework\Message\MessageInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\TestCase\AbstractBackendController;
@@ -11,7 +12,7 @@ use Magento\TestFramework\TestCase\AbstractBackendController;
 #[AppArea('adminhtml')]
 class ExportControllerTest extends AbstractBackendController
 {
-    protected $resource = 'Magento_Customer::group';
+    protected $resource = Resources::VIEW;
     protected $uri = 'backend/loki_customer_group/index/export';
     protected $httpMethod = 'POST';
 
