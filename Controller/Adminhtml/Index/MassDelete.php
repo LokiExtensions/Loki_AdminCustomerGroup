@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 
 use Loki\AdminCustomerGroup\Acl\Resources;
-use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
+use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractPostAction;
 use Loki\AdminCustomerGroup\Grid\BulkDelete;
 use Loki\AdminCustomerGroup\Grid\DeleteReport;
 use Loki\AdminCustomerGroup\Grid\MassSelection;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
-use Magento\Framework\Controller\Result\Redirect;
+use Magento\Framework\Controller\ResultInterface;
 use Magento\Framework\Data\Form\FormKey\Validator;
-use Magento\Framework\Exception\LocalizedException;
 use Psr\Log\LoggerInterface;
 
-class MassDelete extends AbstractGroupAction implements HttpPostActionInterface
+class MassDelete extends AbstractPostAction implements HttpPostActionInterface
 {
     public const ADMIN_RESOURCE = Resources::DELETE;
 
@@ -25,27 +24,22 @@ class MassDelete extends AbstractGroupAction implements HttpPostActionInterface
         private readonly BulkDelete $bulkDelete,
         private readonly DeleteReport $deleteReport,
         private readonly MassSelection $massSelection,
-        private readonly Validator $formKeyValidator,
-        private readonly LoggerInterface $logger
+        Validator $formKeyValidator,
+        LoggerInterface $logger
     ) {
-        parent::__construct($context);
+        parent::__construct($context, $formKeyValidator, $logger);
     }
 
-    public function execute(): Redirect
+    public function execute(): ResultInterface
     {
-        if (!$this->formKeyValidator->validate($this->getRequest())) {
-            $this->messageManager->addErrorMessage(__('Invalid Form Key. Please refresh the page.'));
-            return $this->resultRedirectFactory->create()->setPath('*/*/index');
-        }
-        try {
-            $result = $this->bulkDelete->execute($this->massSelection->getIds($this->getRequest()));
-            $this->deleteReport->addMessages($this->messageManager, $result);
-        } catch (LocalizedException $exception) {
-            $this->messageManager->addErrorMessage($exception->getMessage());
-        } catch (\Throwable $exception) {
-            $this->logger->error('Customer group selection failed.', ['exception' => $exception]);
-            $this->messageManager->addErrorMessage(__('The customer group selection could not be processed.'));
-        }
-        return $this->resultRedirectFactory->create()->setPath('*/*/index');
+        return $this->runGuarded(
+            function (): null {
+                $result = $this->bulkDelete->execute($this->massSelection->getIds($this->getRequest()));
+                $this->deleteReport->addMessages($this->messageManager, $result);
+                return null;
+            },
+            'Customer group selection failed.',
+            __('The customer group selection could not be processed.')
+        );
     }
 }

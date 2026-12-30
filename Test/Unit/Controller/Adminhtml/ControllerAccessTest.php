@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Test\Unit\Controller\Adminhtml;
 
 use Loki\AdminCustomerGroup\Acl\Resources;
+use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
+use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractPostAction;
 use Loki\AdminCustomerGroup\Controller\Adminhtml\Index\Customers;
 use Loki\AdminCustomerGroup\Controller\Adminhtml\Index\Delete;
 use Loki\AdminCustomerGroup\Controller\Adminhtml\Index\Duplicate;
@@ -52,6 +54,27 @@ class ControllerAccessTest extends ControllerTestCase
     public function testDeclaresTheResourceTheCoreAclCheckUses(string $class, string $resource): void
     {
         self::assertSame($resource, $class::ADMIN_RESOURCE);
+    }
+
+    public function testEveryConcreteControllerDeclaresItsOwnResource(): void
+    {
+        $files = glob(dirname(__DIR__, 4) . '/Controller/Adminhtml/Index/*.php');
+        self::assertNotEmpty($files);
+        foreach ($files as $file) {
+            $class = 'Loki\\AdminCustomerGroup\\Controller\\Adminhtml\\Index\\' . basename($file, '.php');
+            $constant = (new \ReflectionClass($class))->getReflectionConstant('ADMIN_RESOURCE');
+            self::assertNotFalse($constant, $class);
+            self::assertSame($class, $constant->getDeclaringClass()->getName(), $class . ' inherits its resource');
+            self::assertContains($constant->getValue(), [Resources::VIEW, Resources::SAVE, Resources::DELETE], $class);
+        }
+    }
+
+    public function testTheAbstractActionsDoNotProvideAResource(): void
+    {
+        foreach ([AbstractGroupAction::class, AbstractPostAction::class] as $class) {
+            $constant = (new \ReflectionClass($class))->getReflectionConstant('ADMIN_RESOURCE');
+            self::assertSame('Magento\\Backend\\App\\AbstractAction', $constant->getDeclaringClass()->getName());
+        }
     }
 
     public function testOpeningAnExistingGroupNeedsOnlyTheViewPermission(): void

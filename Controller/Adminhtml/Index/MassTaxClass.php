@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 
 use Loki\AdminCustomerGroup\Acl\Resources;
-use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
+use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractPostAction;
 use Loki\AdminCustomerGroup\Grid\BulkTaxClass;
 use Loki\AdminCustomerGroup\Grid\MassSelection;
 use Loki\AdminCustomerGroup\Grid\TaxClassReport;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
-use Magento\Framework\Controller\Result\Redirect;
+use Magento\Framework\Controller\ResultInterface;
 use Magento\Framework\Data\Form\FormKey\Validator;
-use Magento\Framework\Exception\LocalizedException;
 use Psr\Log\LoggerInterface;
 
-class MassTaxClass extends AbstractGroupAction implements HttpPostActionInterface
+class MassTaxClass extends AbstractPostAction implements HttpPostActionInterface
 {
     public const ADMIN_RESOURCE = Resources::SAVE;
 
@@ -25,30 +24,25 @@ class MassTaxClass extends AbstractGroupAction implements HttpPostActionInterfac
         private readonly BulkTaxClass $bulkTaxClass,
         private readonly TaxClassReport $report,
         private readonly MassSelection $massSelection,
-        private readonly Validator $formKeyValidator,
-        private readonly LoggerInterface $logger
+        Validator $formKeyValidator,
+        LoggerInterface $logger
     ) {
-        parent::__construct($context);
+        parent::__construct($context, $formKeyValidator, $logger);
     }
 
-    public function execute(): Redirect
+    public function execute(): ResultInterface
     {
-        if (!$this->formKeyValidator->validate($this->getRequest())) {
-            $this->messageManager->addErrorMessage(__('Invalid Form Key. Please refresh the page.'));
-            return $this->resultRedirectFactory->create()->setPath('*/*/index');
-        }
-        try {
-            $result = $this->bulkTaxClass->execute(
-                $this->massSelection->getIds($this->getRequest()),
-                $this->getRequest()->getParam('tax_class_id')
-            );
-            $this->report->addMessages($this->messageManager, $result);
-        } catch (LocalizedException $exception) {
-            $this->messageManager->addErrorMessage($exception->getMessage());
-        } catch (\Throwable $exception) {
-            $this->logger->error('Customer group tax class change failed.', ['exception' => $exception]);
-            $this->messageManager->addErrorMessage(__('The customer group selection could not be processed.'));
-        }
-        return $this->resultRedirectFactory->create()->setPath('*/*/index');
+        return $this->runGuarded(
+            function (): null {
+                $result = $this->bulkTaxClass->execute(
+                    $this->massSelection->getIds($this->getRequest()),
+                    $this->getRequest()->getParam('tax_class_id')
+                );
+                $this->report->addMessages($this->messageManager, $result);
+                return null;
+            },
+            'Customer group tax class change failed.',
+            __('The customer group selection could not be processed.')
+        );
     }
 }

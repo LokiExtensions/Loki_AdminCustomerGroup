@@ -13,6 +13,8 @@ use Magento\Framework\Module\Manager;
 
 class Edit extends AbstractGroupAction implements HttpGetActionInterface
 {
+    public const ADMIN_RESOURCE = Resources::VIEW;
+
     public function __construct(
         Context $context,
         private readonly GroupProvider $provider,

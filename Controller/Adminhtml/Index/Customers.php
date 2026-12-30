@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 
+use Loki\AdminCustomerGroup\Acl\Resources;
 use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
 use Loki\AdminCustomerGroup\Grid\CustomerGridFilter;
 use Loki\AdminCustomerGroup\Grid\SelectedIds;
@@ -21,6 +22,8 @@ use Psr\Log\LoggerInterface;
 
 class Customers extends AbstractGroupAction implements HttpGetActionInterface
 {
+    public const ADMIN_RESOURCE = Resources::VIEW;
+
     private const LISTING_NAMESPACE = 'customer_listing';
     private const IDENTIFIER = 'current';
 
