@@ -226,6 +226,28 @@ class GroupProviderTest extends TestCase
         self::assertNotContains('duplicate', $ids($this->getProvider()));
     }
 
+    public function testDeleteButtonIsNotOfferedForProtectedGroups(): void
+    {
+        $request = Bootstrap::getObjectManager()->get(\Magento\Framework\App\RequestInterface::class);
+        $ids = static fn (GroupProvider $provider): array => array_map(
+            static fn ($button): string => (string)$button->getId(),
+            $provider->getForm()->getButtons()
+        );
+        $defaultId = (int)Bootstrap::getObjectManager()->get(\Magento\Customer\Api\GroupManagementInterface::class)
+            ->getDefaultGroup()->getId();
+        $custom = $this->getProvider();
+        $item = new DataObject(['code' => 'Loki unprotected button', 'tax_class_id' => 3]);
+        $custom->saveItem($item);
+
+        foreach ([0, $defaultId] as $protectedId) {
+            $request->setParam('id', $protectedId);
+            self::assertNotContains('delete', $ids($this->getProvider()));
+        }
+        $request->setParam('id', (int)$item->getId());
+        self::assertContains('delete', $ids($this->getProvider()));
+        $request->setParam('id', null);
+    }
+
     public function testSaverKeepsExclusionsWhenOnlyNameAndTaxClassChange(): void
     {
         $provider = $this->getProvider();

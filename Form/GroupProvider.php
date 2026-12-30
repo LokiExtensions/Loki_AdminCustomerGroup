@@ -82,7 +82,8 @@ class GroupProvider implements FormProviderInterface
                 id: 'duplicate'
             ));
         }
-        if ($this->getRequestedId() !== null && $this->getRequestedId() > 0) {
+        $requestedId = $this->getRequestedId();
+        if ($requestedId !== null && !in_array($requestedId, $this->defaultGroups->getProtectedIds(), true)) {
             $form->addButton($this->formBuilder->createButton('deleteAction', (string)__('Delete'), id: 'delete'));
         }
         $form->addButton($this->formBuilder->createButton(

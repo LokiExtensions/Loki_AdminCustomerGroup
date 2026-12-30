@@ -41,8 +41,8 @@
 ### when-deleting-a-protected-group
 
 **Given** a group protected by Magento business rules  
-**When** I attempt to delete it  
-**Then** deletion is rejected and the group remains.
+**When** I open it in the Loki form or attempt to delete it  
+**Then** the form offers no Delete button, a deletion request is rejected and the group remains.
 
 ### when-cancelling-single-group-deletion
 
