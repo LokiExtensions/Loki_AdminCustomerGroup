@@ -32,3 +32,17 @@
 **Given** a request without customer-group permission or a valid form key  
 **When** it submits a bulk deletion  
 **Then** no group is deleted.
+
+### when-the-confirmation-states-the-reassigned-customers
+
+**Given** selected groups that hold customers, including a selection of all groups across several pages with some groups excluded  
+**When** I choose the delete action  
+**Then** the confirmation states how many customers will be reassigned to the default group and names that group, without counting protected groups that will be kept  
+**And** the count follows later changes of the selection and is still correct for the whole filtered set.
+
+### when-the-result-states-the-moved-customers
+
+**Given** a deletion that removed groups holding customers  
+**When** the result is shown  
+**Then** a message states how many customers were moved to the default group, also when the number is zero  
+**And** the same holds for the single group deleted from the grid row action or from the form, whose confirmation also states the number of customers that will be reassigned.

@@ -3,7 +3,7 @@ import {expect, test} from './helpers/fixture';
 import {sqlRows, lokiGrid, waitForLokiGrid} from './helpers/grid';
 import {openGrid, watchPosts} from './helpers/customer-group';
 
-const CONFIRMATION = 'Delete the selected customer groups? Protected groups will be kept.';
+const CONFIRMATION = 'Delete the selected customer groups? No customers need to be reassigned. Protected groups will be kept.';
 
 async function select(page: Page, ids: string[]): Promise<void> {
     for (const id of ids) {

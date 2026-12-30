@@ -16,16 +16,26 @@ class Collection extends GroupGridCollection
 
     public function getBoundedIds(int $limit): array
     {
-        $select = clone $this->getSelect();
-        $select->reset(Select::ORDER);
-        $select->reset(Select::LIMIT_COUNT);
-        $select->reset(Select::LIMIT_OFFSET);
-        $select->reset(Select::COLUMNS);
-        $select->columns('customer_group_id', 'main_table');
-        $select->limit($limit);
+        $select = $this->getBoundedSelect($limit);
         $this->dropUnusedCountTable($select);
 
         return array_map('intval', $this->getConnection()->fetchCol($select));
+    }
+
+    /**
+     * @return array<int, int> customers per group of the filtered set, in id order, at most $limit groups
+     */
+    public function getBoundedCounts(int $limit): array
+    {
+        $select = $this->getBoundedSelect($limit);
+        $select->columns(['customer_count' => $this->getCountExpression()]);
+        $select->order('main_table.customer_group_id ASC');
+
+        $counts = [];
+        foreach ($this->getConnection()->fetchPairs($select) as $groupId => $count) {
+            $counts[(int)$groupId] = (int)$count;
+        }
+        return $counts;
     }
 
     public function addFieldToFilter($field, $condition = null)
@@ -59,7 +69,7 @@ class Collection extends GroupGridCollection
         $counts = $connection->select()
             ->from($this->getTable('customer_entity'), ['group_id', 'customer_count' => new \Zend_Db_Expr('COUNT(*)')])
             ->group('group_id');
-        $expression = new \Zend_Db_Expr('COALESCE(' . self::COUNT_TABLE . '.customer_count, 0)');
+        $expression = $this->getCountExpression();
         $this->getSelect()->joinLeft(
             [self::COUNT_TABLE => $counts],
             self::COUNT_TABLE . '.group_id = main_table.customer_group_id',
@@ -78,6 +88,24 @@ class Collection extends GroupGridCollection
             $item->setData('excluded_websites', implode(',', $websiteIds));
         }
         return $this;
+    }
+
+    private function getBoundedSelect(int $limit): Select
+    {
+        $select = clone $this->getSelect();
+        $select->reset(Select::ORDER);
+        $select->reset(Select::LIMIT_COUNT);
+        $select->reset(Select::LIMIT_OFFSET);
+        $select->reset(Select::COLUMNS);
+        $select->columns('customer_group_id', 'main_table');
+        $select->limit($limit);
+
+        return $select;
+    }
+
+    private function getCountExpression(): \Zend_Db_Expr
+    {
+        return new \Zend_Db_Expr('COALESCE(' . self::COUNT_TABLE . '.customer_count, 0)');
     }
 
     private function loadExcludedWebsiteIds(): array

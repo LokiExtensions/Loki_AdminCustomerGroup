@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Loki\AdminCustomerGroup\Test\Unit\Grid;
 
 use Loki\AdminCustomerGroup\Grid\BulkDelete;
+use Loki\AdminCustomerGroup\Grid\CustomerCounter;
 use Magento\Customer\Api\GroupRepositoryInterface;
 use Magento\Framework\Exception\StateException;
 use PHPUnit\Framework\TestCase;
@@ -28,10 +29,41 @@ class BulkDeleteTest extends TestCase
         );
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('error');
-        $result = (new BulkDelete($repository, $logger))->execute([0, 6, 7, 8]);
+        $result = (new BulkDelete($repository, $this->counter([6 => 4, 7 => 9, 8 => 1]), $logger))->execute([0, 6, 7, 8]);
         self::assertSame([6, 8], $result['deleted']);
+        self::assertSame(5, $result['moved']);
         self::assertArrayHasKey(0, $result['rejected']);
         self::assertArrayHasKey(7, $result['rejected']);
         self::assertStringNotContainsString('Private', (string)$result['rejected'][7]);
+    }
+
+    public function testCountsAreReadOnceBeforeAnyDeletion(): void
+    {
+        $order = [];
+        $counter = $this->createMock(CustomerCounter::class);
+        $counter->expects(self::once())->method('countByGroup')->with([3, 4])->willReturnCallback(
+            static function () use (&$order): array {
+                $order[] = 'count';
+                return [3 => 2];
+            }
+        );
+        $repository = $this->createMock(GroupRepositoryInterface::class);
+        $repository->method('deleteById')->willReturnCallback(static function () use (&$order): bool {
+            $order[] = 'delete';
+            return true;
+        });
+
+        $result = (new BulkDelete($repository, $counter, $this->createStub(LoggerInterface::class)))->execute([3, 4]);
+
+        self::assertSame(['count', 'delete', 'delete'], $order);
+        self::assertSame(2, $result['moved']);
+    }
+
+    private function counter(array $counts): CustomerCounter
+    {
+        $counter = $this->createStub(CustomerCounter::class);
+        $counter->method('countByGroup')->willReturn($counts);
+
+        return $counter;
     }
 }

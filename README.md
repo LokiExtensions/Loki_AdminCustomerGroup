@@ -23,6 +23,7 @@ An alternative customer-group management interface at **Customers > Customer Gro
 - A **Customers** column with the number of customers per group: sortable, filterable by range, included in the export and linking to the customer grid filtered on that group.
 - An **Excluded Website(s)** column with a website filter and in the export. It is not sortable: a group can exclude several websites.
 - Confirmed bulk deletion of selected groups, with partial success and individual rejection messages for groups Magento does not allow deleting.
+- **Delete impact**: the confirmation of a single and of a bulk deletion states how many customers will be reassigned to the default group and names it; with *select all* (also across pages and with exclusions) the number covers the whole filtered set, without the protected groups. The result messages state how many customers were moved. Over 1000 filtered groups the bulk confirmation falls back to a text without a number.
 
 The module defines `loki_customer_group_listing`, reusing Magento's customer-group collection and the shared listing infrastructure. It retains the core `customer_group_listing` bookmark namespace. Keyword search, export and bulk deletion are module-specific additions, not capabilities supplied by the core listing.
 

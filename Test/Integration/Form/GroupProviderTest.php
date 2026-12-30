@@ -173,4 +173,39 @@ class GroupProviderTest extends TestCase
         $this->expectException(\Magento\Framework\Exception\NoSuchEntityException::class);
         $this->getProvider()->getItem(99999999);
     }
+
+    public function testItemCarriesTheDeleteConfirmationNamingCustomersAndDefaultGroup(): void
+    {
+        $provider = $this->getProvider();
+        $item = new DataObject(['code' => 'Loki confirm group', 'tax_class_id' => 3]);
+        $provider->saveItem($item);
+        $id = (int)$item->getId();
+        $connection = Bootstrap::getObjectManager()->get(\Magento\Framework\App\ResourceConnection::class)->getConnection();
+        foreach ([0, 1] as $index) {
+            $connection->insert($connection->getTableName('customer_entity'), [
+                'website_id' => 1,
+                'email' => 'loki-confirm-' . $index . '@example.com',
+                'group_id' => $id,
+                'store_id' => 1,
+            ]);
+        }
+
+        self::assertSame(
+            'Delete customer group "Loki confirm group" (ID ' . $id . ')?'
+                . ' 2 customers will be reassigned to the default group "General".',
+            $provider->getItem($id)->getData('delete_confirmation')
+        );
+    }
+
+    public function testDeletingReportsTheMovedCustomers(): void
+    {
+        $provider = $this->getProvider();
+        $item = new DataObject(['code' => 'Loki delete report group', 'tax_class_id' => 3]);
+        $provider->saveItem($item);
+        $provider->deleteItem($item);
+
+        $messages = Bootstrap::getObjectManager()->get(\Magento\Framework\Message\ManagerInterface::class)
+            ->getMessages(true)->getItems();
+        self::assertSame('No customers had to be moved.', end($messages)->getText());
+    }
 }

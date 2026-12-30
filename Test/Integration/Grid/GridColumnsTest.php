@@ -91,6 +91,25 @@ class GridColumnsTest extends TestCase
         self::assertCount(1, $filtered->getIds($params, [], 1));
     }
 
+    public function testBoundedCountsFollowTheFilteredSetInIdOrderAndTheLimit(): void
+    {
+        $ids = $this->createGroupsWithCustomers(['A' => 3, 'B' => 0, 'C' => 1]);
+        $collection = $this->getCollection(['search' => 'LokiCols', 'sorting' => ['field' => 'customer_count', 'direction' => 'desc']]);
+        self::assertSame([$ids['A'] => 3, $ids['B'] => 0, $ids['C'] => 1], $collection->getBoundedCounts(10));
+        self::assertSame([$ids['A'] => 3, $ids['B'] => 0], $collection->getBoundedCounts(2));
+        $filtered = $this->getCollection(['search' => 'LokiCols', 'filters' => ['customer_count' => ['from' => '1']]]);
+        self::assertSame([$ids['A'] => 3, $ids['C'] => 1], $filtered->getBoundedCounts(10));
+    }
+
+    public function testCustomerCounterCountsOnlyTheRequestedGroups(): void
+    {
+        $ids = $this->createGroupsWithCustomers(['A' => 3, 'B' => 0, 'C' => 1]);
+        $counter = Bootstrap::getObjectManager()->create(\Loki\AdminCustomerGroup\Grid\CustomerCounter::class);
+        self::assertSame([$ids['A'] => 3, $ids['C'] => 1], $counter->countByGroup([$ids['A'], $ids['B'], $ids['C']]));
+        self::assertSame([$ids['C'] => 1], $counter->countByGroup([$ids['C'], $ids['C']]));
+        self::assertSame([], $counter->countByGroup([]));
+    }
+
     #[DataFixture(WebsiteFixture::class, as: 'website')]
     public function testExcludedWebsitesAreListedFilteredAndNeverDuplicateRows(): void
     {

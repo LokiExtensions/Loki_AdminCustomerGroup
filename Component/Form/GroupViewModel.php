@@ -14,7 +14,9 @@ class GroupViewModel extends FormViewModel
     public function getJsData(): array
     {
         $data = parent::getJsData();
-        $data['deleteConfirmationMessage'] = (string)__(
+        $message = $data['item']['delete_confirmation'] ?? '';
+        unset($data['item']['delete_confirmation']);
+        $data['deleteConfirmationMessage'] = is_string($message) && $message !== '' ? $message : (string)__(
             'Delete customer group "%1" (ID %2)? Customers in this group will be reassigned to their default group.',
             (string)($data['item']['code'] ?? ''),
             (string)($data['item']['id'] ?? '')

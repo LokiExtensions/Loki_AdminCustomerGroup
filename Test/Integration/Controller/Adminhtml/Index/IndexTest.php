@@ -53,4 +53,22 @@ class IndexTest extends AbstractBackendController
         );
         $this->assertStringNotContainsString('loki_customer_group/index/customers/id/0/', $body);
     }
+
+    public function testGridCarriesTheDeleteImpactForTheMassDeleteConfirmation(): void
+    {
+        $connection = $this->_objectManager->get(\Magento\Framework\App\ResourceConnection::class)->getConnection();
+        $connection->insert($connection->getTableName('customer_entity'), [
+            'website_id' => 1,
+            'email' => 'loki-impact@example.com',
+            'group_id' => 1,
+            'store_id' => 1,
+        ]);
+        $this->dispatch($this->uri);
+
+        $body = html_entity_decode((string)$this->getResponse()->getBody());
+        $this->assertStringContainsString('"deleteImpact"', $body);
+        $this->assertStringContainsString('{count} customers will be reassigned to the default group', $body);
+        $this->assertStringContainsString('"protectedIds":[0,1]', $body);
+        $this->assertMatchesRegularExpression('/"counts":\{[^}]*"1":1/', $body);
+    }
 }

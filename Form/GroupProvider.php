@@ -6,6 +6,9 @@ use Loki\AdminComponents\Form\Form;
 use Loki\AdminComponents\Form\FormBuilder;
 use Loki\AdminComponents\Provider\FormProviderInterface;
 use Loki\AdminCustomerGroup\Acl\Resources;
+use Loki\AdminCustomerGroup\Grid\CustomerCounter;
+use Loki\AdminCustomerGroup\Grid\DefaultGroups;
+use Loki\AdminCustomerGroup\Grid\ReassignmentText;
 use Magento\Customer\Api\Data\GroupExtensionInterfaceFactory;
 use Magento\Customer\Api\Data\GroupInterfaceFactory;
 use Magento\Customer\Api\GroupExcludedWebsiteRepositoryInterface;
@@ -15,6 +18,7 @@ use Magento\Framework\App\RequestInterface;
 use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Message\ManagerInterface as MessageManager;
 use Magento\Tax\Helper\Data as TaxHelper;
 use Magento\Tax\Model\TaxClass\Source\Customer as CustomerTaxOptions;
 
@@ -31,6 +35,10 @@ class GroupProvider implements FormProviderInterface
         private readonly CustomerTaxOptions $taxOptions,
         private readonly WebsiteOptions $websiteOptions,
         private readonly TaxHelper $taxHelper,
+        private readonly CustomerCounter $customerCounter,
+        private readonly DefaultGroups $defaultGroups,
+        private readonly ReassignmentText $reassignmentText,
+        private readonly MessageManager $messageManager,
     ) {
     }
 
@@ -105,6 +113,12 @@ class GroupProvider implements FormProviderInterface
             'code' => $group->getCode(),
             'tax_class_id' => $group->getTaxClassId(),
             'excluded_website_ids' => $this->excludedWebsites->getCustomerGroupExcludedWebsites($id),
+            'delete_confirmation' => $this->reassignmentText->confirmGroup(
+                (string)$group->getCode(),
+                $id,
+                $this->customerCounter->countByGroup([$id])[$id] ?? 0,
+                $this->defaultGroups->getName()
+            ),
         ]);
     }
 
@@ -161,7 +175,12 @@ class GroupProvider implements FormProviderInterface
     public function deleteItem(DataObject $item): void
     {
         $this->authorize(Resources::DELETE);
-        $this->groupRepository->deleteById($this->validateId($item->getId()));
+        $id = $this->validateId($item->getId());
+        $customers = $this->customerCounter->countByGroup([$id])[$id] ?? 0;
+        $this->groupRepository->deleteById($id);
+        $this->messageManager->addSuccessMessage(
+            $this->reassignmentText->moved($customers, $this->defaultGroups->getName())
+        );
     }
 
     private function authorize(string $resource): void

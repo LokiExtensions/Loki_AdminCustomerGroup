@@ -26,6 +26,7 @@ The stories describe acceptance criteria, not a claim that every supported platf
 | Excluded websites: column, filter without duplicate rows, search/sort/paging | `GridColumnsTest.php::testExcludedWebsite*` |
 | Grid and export parameters: numeric filter and sort whitelist | `Test/Unit/Grid/QueryParametersTest.php`, `Test/Eris/GridSafetyTest.php` |
 | Export: Customers and Excluded Websites columns | `GridColumnsTest.php::testCsvContainsCountAndSanitisedWebsiteNames`, `Test/Unit/Grid/WebsiteLabelsTest.php` |
+| Delete impact: confirmation counts (selected and select-all with exclusions), moved-customer messages | `Test/Unit/Grid/ReassignmentTextTest.php`, `Test/Eris/ReassignmentTextTest.php`, `Test/Unit/Grid/DefaultGroupsTest.php`, `Test/Unit/Grid/DeleteReportTest.php`, `Test/Unit/Grid/BulkDeleteTest.php`, `Test/Unit/Plugin/GridDeleteImpactTest.php`, `Test/Unit/Form/GroupViewModelTest.php`, `Test/UnitJs/grid-delete-impact.test.mjs`, `GridColumnsTest.php::testBoundedCounts*`, `DeleteControllerTest.php`, `MassDeleteControllerTest.php`, `GroupProviderTest.php`, `IndexTest.php::testGridCarriesTheDeleteImpact*` |
 | Delete a single group from the grid: permission, form key, HTTP method, protected group | `Test/Integration/Grid/DeleteControllerTest.php` |
 
 Browser verification belongs in `Test/Playwright/` and must exercise the rendered controls, confirmations, navigation, bookmarks, downloads and persisted results. Run it only against a disposable environment with isolated fixtures.

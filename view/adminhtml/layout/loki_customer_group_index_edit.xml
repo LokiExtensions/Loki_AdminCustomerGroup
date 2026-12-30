@@ -14,6 +14,9 @@
                     <argument name="delete_acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_delete</argument>
                     <argument name="provider" xsi:type="string">Loki\AdminCustomerGroup\Form\GroupProvider</argument>
                     <argument name="index_url" xsi:type="string">loki_customer_group/index/index</argument>
+                    <argument name="additional_item_data" xsi:type="array">
+                        <item name="delete_confirmation" xsi:type="string">delete_confirmation</item>
+                    </argument>
                 </arguments>
             </block>
         </referenceContainer>

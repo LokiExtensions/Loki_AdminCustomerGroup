@@ -46,4 +46,33 @@ class GroupViewModelTest extends TestCase
         );
         $this->assertSame(['id' => 42, 'code' => 'Wholesale <West>'], $data['item']);
     }
+
+    public function testProviderConfirmationReplacesTheFallbackAndStaysOutOfTheItem(): void
+    {
+        $repository = $this->createStub(FormRepository::class);
+        $repository->method('getPrimaryKey')->willReturn('id');
+        $component = $this->createStub(ComponentInterface::class);
+        $component->method('getRepository')->willReturn($repository);
+        $component->method('getJsPropertyResolver')->willReturn(new JsPropertyResolver());
+        $block = (new \ReflectionClass(Template::class))->newInstanceWithoutConstructor();
+        $block->setData('additional_item_data', ['delete_confirmation']);
+        $viewModel = $this->createPartialMock(GroupViewModel::class, ['getFieldsets', 'getIndexUrl']);
+        $viewModel->setComponent($component);
+        $viewModel->setBlock($block);
+        $viewModel->method('getFieldsets')->willReturn([
+            new Fieldset('base', 'Group Information', [new Field(null, ['code' => 'code'])]),
+        ]);
+        $resolver = $this->createStub(ItemResolver::class);
+        $resolver->method('resolve')->willReturn(new DataObject([
+            'id' => 42,
+            'code' => 'Wholesale',
+            'delete_confirmation' => 'Delete? 3 customers will be reassigned.',
+        ]));
+        (new \ReflectionProperty(FormViewModel::class, 'itemResolver'))->setValue($viewModel, $resolver);
+
+        $data = $viewModel->getJsData();
+
+        $this->assertSame('Delete? 3 customers will be reassigned.', $data['deleteConfirmationMessage']);
+        $this->assertSame(['id' => 42, 'code' => 'Wholesale'], $data['item']);
+    }
 }

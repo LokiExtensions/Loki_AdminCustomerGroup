@@ -2,6 +2,10 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <update handle="loki_admin_components_grid"/>
     <body>
+        <referenceBlock name="loki-components.script.component-extender">
+            <block name="loki-customer-group.script.component-extender.grid-delete-impact"
+                   template="Loki_AdminCustomerGroup::script/component-extender/grid-delete-impact.phtml"/>
+        </referenceBlock>
         <referenceContainer name="content">
             <block name="loki_customer_group.grid" template="Loki_AdminComponents::grid.phtml">
                 <arguments>
@@ -16,7 +20,7 @@
                         <item name="delete" xsi:type="array">
                             <item name="label" xsi:type="string" translate="true">Delete</item>
                             <item name="url" xsi:type="string">loki_customer_group/index/massDelete</item>
-                            <item name="confirm" xsi:type="string" translate="true">Delete the selected customer groups? Protected groups will be kept.</item>
+                            <item name="confirm" xsi:type="string" translate="true">Delete the selected customer groups? Their customers will be reassigned to the default customer group. Protected groups will be kept.</item>
                             <item name="acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_delete</item>
                         </item>
                     </argument>

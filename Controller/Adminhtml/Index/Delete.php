@@ -7,6 +7,7 @@ namespace Loki\AdminCustomerGroup\Controller\Adminhtml\Index;
 use Loki\AdminCustomerGroup\Acl\Resources;
 use Loki\AdminCustomerGroup\Controller\Adminhtml\AbstractGroupAction;
 use Loki\AdminCustomerGroup\Grid\BulkDelete;
+use Loki\AdminCustomerGroup\Grid\DeleteReport;
 use Loki\AdminCustomerGroup\Grid\SelectedIds;
 use Magento\Backend\App\Action\Context;
 use Magento\Framework\App\Action\HttpPostActionInterface;
@@ -22,6 +23,7 @@ class Delete extends AbstractGroupAction implements HttpPostActionInterface
     public function __construct(
         Context $context,
         private readonly BulkDelete $bulkDelete,
+        private readonly DeleteReport $deleteReport,
         private readonly SelectedIds $selectedIds,
         private readonly Validator $formKeyValidator,
         private readonly LoggerInterface $logger
@@ -37,12 +39,7 @@ class Delete extends AbstractGroupAction implements HttpPostActionInterface
         }
         try {
             $result = $this->bulkDelete->execute($this->selectedIds->normalize([$this->getRequest()->getParam('id')]));
-            foreach ($result['deleted'] as $id) {
-                $this->messageManager->addSuccessMessage(__('Customer group #%1 was deleted.', $id));
-            }
-            foreach ($result['rejected'] as $id => $reason) {
-                $this->messageManager->addErrorMessage(__('Customer group #%1: %2', $id, $reason));
-            }
+            $this->deleteReport->addMessages($this->messageManager, $result);
         } catch (LocalizedException $exception) {
             $this->messageManager->addErrorMessage($exception->getMessage());
         } catch (\Throwable $exception) {

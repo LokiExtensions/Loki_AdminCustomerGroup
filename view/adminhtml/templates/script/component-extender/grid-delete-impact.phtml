@@ -1,0 +1,50 @@
+<?php declare(strict_types=1);
+
+/** @version 1.0.0 */ ?>
+<script>
+    LokiComponentExtender.extend(
+        'LokiAdminGridComponent',
+        'LokiAdminCustomerGroupDeleteImpact',
+        (componentName, component, factoryArgs, parent) => ({
+            countReassignedCustomers() {
+                const impact = this.deleteImpact;
+                if (!impact || !impact.counts) {
+                    return null;
+                }
+
+                const protectedIds = new Set((impact.protectedIds || []).map(String));
+                const ids = this.isAllSelected()
+                    ? Object.keys(impact.counts).filter(id => !this.excludedIds.has(id))
+                    : this.getSelectedIds();
+
+                return ids.reduce(
+                    (sum, id) => protectedIds.has(String(id)) ? sum : sum + (Number(impact.counts[id]) || 0),
+                    0
+                );
+            },
+            getDeleteConfirmation() {
+                const count = this.countReassignedCustomers();
+                if (count === null) {
+                    return '';
+                }
+
+                const texts = this.deleteImpact.texts;
+                if (count === 0) {
+                    return texts.none;
+                }
+
+                return count === 1 ? texts.one : texts.many.replace('{count}', () => String(count));
+            },
+            massAction(event) {
+                if (/\/massDelete(\/|$|\?)/.test(this.$el.getAttribute('data-url') || '')) {
+                    const confirmation = this.getDeleteConfirmation();
+                    if (confirmation !== '') {
+                        this.$el.setAttribute('data-confirm', confirmation);
+                    }
+                }
+
+                return parent.massAction.call(this, event);
+            },
+        })
+    );
+</script>

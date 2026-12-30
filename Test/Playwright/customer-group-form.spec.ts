@@ -129,7 +129,7 @@ test.describe('Loki customer group form', () => {
         const group = groupData.groups[0];
         const before = groupData.read();
         const message = `Delete customer group "${group.name}" (ID ${group.id})? `
-            + 'Customers in this group will be reassigned to their default group.';
+            + 'No customers need to be reassigned.';
 
         await openGroup(page, group.id, group.name);
         const url = page.url();

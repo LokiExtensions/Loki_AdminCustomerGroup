@@ -12,19 +12,25 @@ class BulkDelete
 {
     public function __construct(
         private readonly GroupRepositoryInterface $groupRepository,
+        private readonly CustomerCounter $customerCounter,
         private readonly LoggerInterface $logger
     ) {
     }
 
+    /**
+     * @return array{deleted: int[], rejected: array<int, string>, moved: int}
+     */
     public function execute(array $ids): array
     {
-        $result = ['deleted' => [], 'rejected' => []];
+        $customers = $this->customerCounter->countByGroup($ids);
+        $result = ['deleted' => [], 'rejected' => [], 'moved' => 0];
         foreach ($ids as $id) {
             try {
                 if (!$this->groupRepository->deleteById($id)) {
                     throw new LocalizedException(__('The customer group could not be deleted.'));
                 }
                 $result['deleted'][] = $id;
+                $result['moved'] += $customers[$id] ?? 0;
             } catch (LocalizedException $exception) {
                 $result['rejected'][$id] = $exception->getMessage();
             } catch (\Throwable $exception) {
