@@ -40,4 +40,20 @@ The stories describe acceptance criteria, not a claim that every supported platf
 | Inline edit: editors hidden without the save permission | `Test/Unit/Plugin/GridInlineEditAccessTest.php`, `Test/Integration/Controller/Adminhtml/Index/*RoleTest.php` |
 | Delete a single group from the grid: permission, form key, HTTP method, protected group | `Test/Integration/Grid/DeleteControllerTest.php` |
 
+## Browser coverage (`Test/Playwright/`)
+
+| Story | Spec |
+|---|---|
+| Manage | `customer-group-form.spec.ts`, `customer-group-grid-parity.spec.ts`, `customer-group-native.spec.ts` |
+| Search | `customer-group-search.spec.ts` |
+| Export | `customer-group-export.spec.ts`, `customer-group-export-columns.spec.ts` |
+| Bulk delete and delete impact | `customer-group-bulk-delete.spec.ts`, `customer-group-delete-impact.spec.ts` |
+| Customer count per group | `customer-group-customer-count.spec.ts` |
+| Excluded websites in the grid | `customer-group-excluded-websites.spec.ts` |
+| Duplicate | `customer-group-duplicate.spec.ts` |
+| Inline edit | `customer-group-inline-edit.spec.ts` |
+| Bulk change tax class | `customer-group-bulk-tax-class.spec.ts` |
+| Restrict permissions, form keys | `customer-group-permissions.spec.ts`, `customer-group-form-key.spec.ts` |
+| Keyboard operation, WCAG A/AA (axe) | `customer-group-a11y.spec.ts` |
+
 Browser verification belongs in `Test/Playwright/` and must exercise the rendered controls, confirmations, navigation, bookmarks, downloads and persisted results. Run it only against a disposable environment with isolated fixtures.
