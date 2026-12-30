@@ -20,6 +20,7 @@
     },
     "require-dev": {
         "giorgiosironi/eris": "^1.0",
+        "loki/magento2-functional-tests": "@dev",
         "phpunit/phpunit": "^10.5",
         "yireo/magento2-integration-test-helper": "~0.0"
     },
@@ -31,5 +32,15 @@
         "psr-4": {
             "Loki\\AdminCustomerGroup\\": ""
         }
+    },
+    "archive": {
+        "exclude": [
+            ".github",
+            ".gitlab-ci",
+            ".gitlab-ci.yml",
+            ".gitlab-ci-local-env",
+            "Test",
+            "MODULE.json"
+        ]
     }
 }
