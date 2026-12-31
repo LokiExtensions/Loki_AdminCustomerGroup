@@ -8,7 +8,7 @@
     ],
     "require": {
         "ext-pcre": "*",
-        "loki/magento2-admin-components": "^1.4.0",
+        "loki/magento2-admin-components": "^1.7.0",
         "loki/magento2-components": "^2.11.0",
         "magento/framework": "^102.0 | ^103.0",
         "magento/module-authorization": "^100.4",

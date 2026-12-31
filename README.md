@@ -60,7 +60,7 @@ Every group save, also by inline edit or bulk tax class change, marks the price 
 
 ## Installation
 
-Requires Loki Admin Components **1.4.0 or newer within 1.x** for the shared CSP-compatible form infrastructure.
+Requires Loki Admin Components **1.7.0 or newer within 1.x**: it contains the keyboard-operable grid menus, the accessible inline editor and the range filter fixes this module relies on.
 
 ```bash
 composer require loki/magento2-admin-customer-group
