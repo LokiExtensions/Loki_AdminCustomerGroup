@@ -229,6 +229,14 @@ class GroupProviderTest extends TestCase
         );
     }
 
+    public function testIdentifiersAreValidatedThroughThePublicMethodForTheFormRepository(): void
+    {
+        self::assertSame(5, $this->provider()->validateId('5'));
+
+        $this->expectException(LocalizedException::class);
+        $this->provider()->validateId('5x');
+    }
+
     public function testNoCustomersAreCountedForGroupsThatCannotBeDeleted(): void
     {
         $group = $this->createStub(GroupInterface::class);
