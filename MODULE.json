@@ -24,10 +24,12 @@
     "modules": [
         "Loki_AdminComponents",
         "Loki_Components",
+        "Magento_Authorization",
         "Magento_Backend",
         "Magento_Customer",
         "Magento_Store",
-        "Magento_Tax"
+        "Magento_Tax",
+        "Magento_Ui"
     ],
     "components": [
         "loki_customer_group.form",
@@ -35,8 +37,8 @@
     ],
     "config": [],
     "tests": {
-        "unit": 13,
-        "integration": 24,
-        "functional": 16
+        "unit": 262,
+        "integration": 104,
+        "functional": 77
     }
 }
