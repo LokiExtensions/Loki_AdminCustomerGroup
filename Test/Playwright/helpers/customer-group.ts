@@ -28,7 +28,7 @@ export async function saveGroup(page: Page): Promise<void> {
 
 export async function setPageSize(page: Page, size: number): Promise<void> {
     await lokiGrid(page).getByRole('button', {name: 'per page Select', exact: true}).click();
-    await lokiUpdate(page, () => lokiGrid(page).getByRole('button', {name: String(size), exact: true}).click());
+    await lokiUpdate(page, () => lokiGrid(page).getByRole('button', {name: new RegExp(`^\\W*${size}$`)}).click());
     await expect(lokiGrid(page).getByRole('textbox', {name: 'per page', exact: true})).toHaveValue(String(size));
 }
 

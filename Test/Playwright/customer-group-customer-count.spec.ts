@@ -30,6 +30,7 @@ test.describe('Loki customer group customer count', () => {
         await expect(cell(page, one.id, 'customers')).toHaveText('1');
         await expect(cell(page, none.id, 'customers')).toHaveText('0');
         await expect(cell(page, many.id, 'customers').getByRole('link', {name: `Show 3 customers of group ${many.name}`})).toBeVisible();
+        await expect(cell(page, one.id, 'customers').getByRole('link', {name: `Show 1 customer of group ${one.name}`, exact: true})).toBeVisible();
         await expect(cell(page, none.id, 'customers').getByRole('link')).toHaveCount(0);
 
         await lokiSort(page, 'customer_count', 'DESC');

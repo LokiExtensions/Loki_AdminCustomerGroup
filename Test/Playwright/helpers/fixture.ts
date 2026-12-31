@@ -17,6 +17,9 @@ export type GroupData = {
     read: () => GroupRow[];
     readExclusions: () => {groupId: string; websiteId: string}[];
     addCustomers: (groupId: string, count: number) => string[];
+    addManyCustomers: (groupId: string, count: number) => void;
+    addBulkGroups: (count: number, taxClass: 'a' | 'b') => void;
+    countCustomers: (groupId: string) => number;
     readCustomers: () => {email: string; groupId: string}[];
     seedFormulaTaxClass: () => {groupId: string; groupName: string; taxClassName: string};
     findGroups: (namePrefix: string) => {id: string; name: string; taxClassId: string}[];
@@ -82,6 +85,11 @@ export const test = base.extend<AdminFixture>({
                 extras('customers-seed', groupId, String(count));
                 return Array.from({length: count}, (_, index) => `${marker}-g${groupId}-${index + 1}@example.invalid`);
             };
+            const addManyCustomers = (groupId: string, count: number) => { extras('customers-seed-bulk', groupId, String(count)); };
+            const addBulkGroups = (count: number, taxClass: 'a' | 'b') => { extras('groups-seed-bulk', String(count), taxClass); };
+            const countCustomers = (groupId: string) => Number(sql(
+                `SELECT COUNT(*) FROM customer_entity WHERE group_id = ${Number(groupId)} AND email LIKE '${marker}-%'`
+            ).split('\n').pop()!.trim());
             const readCustomers = () => tabRows(extras('customers-query')).map(([email, groupId]) => ({email, groupId}));
             const seedFormulaTaxClass = () => {
                 extras('formula-seed');
@@ -92,7 +100,7 @@ export const test = base.extend<AdminFixture>({
                 .map(([id, name, taxClassId]) => ({id, name, taxClassId}));
             await use({
                 marker, groups, taxClasses, websites, read, readExclusions,
-                addCustomers, readCustomers, seedFormulaTaxClass, findGroups,
+                addCustomers, addManyCustomers, addBulkGroups, countCustomers, readCustomers, seedFormulaTaxClass, findGroups,
             });
         } finally {
             try {
