@@ -13,7 +13,13 @@ class TaxClassReport
     }
 
     /**
-     * @param array{changed: int[], unchanged: int[], failed: array<int, string>, skipped: int[], taxClass: string} $result
+     * @param array{
+     *     changed: int[],
+     *     unchanged: int[],
+     *     failed: array<int, string>,
+     *     skipped: int[],
+     *     taxClass: string
+     * } $result
      */
     public function addMessages(ManagerInterface $messageManager, array $result): void
     {

@@ -27,8 +27,11 @@ abstract class AbstractPostAction extends AbstractGroupAction
      *
      * @param callable(): (ResultInterface|ResponseInterface|null) $action null falls back to the grid
      */
-    protected function runGuarded(callable $action, string $logMessage, Phrase $failureMessage): ResultInterface|ResponseInterface
-    {
+    protected function runGuarded(
+        callable $action,
+        string $logMessage,
+        Phrase $failureMessage
+    ): ResultInterface|ResponseInterface {
         if (!$this->formKeyValidator->validate($this->getRequest())) {
             $this->messageManager->addErrorMessage(__('Invalid Form Key. Please refresh the page.'));
             return $this->redirectToGrid();

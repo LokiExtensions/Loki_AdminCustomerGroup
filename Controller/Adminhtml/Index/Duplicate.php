@@ -32,7 +32,8 @@ class Duplicate extends AbstractPostAction implements HttpPostActionInterface
     {
         return $this->runGuarded(
             function (): ?ResultInterface {
-                $copy = $this->groupDuplicator->duplicate($this->selectedIds->single($this->getRequest()->getParam('id')));
+                $id = $this->selectedIds->single($this->getRequest()->getParam('id'));
+                $copy = $this->groupDuplicator->duplicate($id);
                 $this->messageManager->addSuccessMessage(
                     __('Customer group "%1" (ID %2) was created as a copy.', $copy->getCode(), $copy->getId())
                 );
