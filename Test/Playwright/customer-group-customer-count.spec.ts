@@ -103,7 +103,7 @@ test.describe('Loki customer group customer count', () => {
         }
         await expect(page.getByText('The customer grid is filtered on this group. Your other active filters and search were kept.').first()).toBeVisible();
         await expect(search).toHaveValue(groupData.marker);
-        await expect(customerGrid.locator('tbody tr').getByText(group.name).first()).toBeVisible();
+        await expect(customerGrid.getByText('3 records found').first()).toBeVisible();
     });
 
     test('offers no link without the permission to manage customers', async ({browser, groupData}) => {
