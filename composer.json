@@ -1,6 +1,6 @@
 {
     "name": "loki/magento2-admin-customer-group",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "description": "Customer Groups grid in the Magento Admin Panel built with Loki Admin Components",
     "type": "magento2-module",
     "keywords": [
