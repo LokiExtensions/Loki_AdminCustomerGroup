@@ -46,7 +46,6 @@ test.describe('Loki customer group customer count', () => {
     });
 
     test('filters on exactly zero customers', async ({page, groupData}) => {
-        test.fail(true, 'Loki_AdminComponents Filter::isEmpty() uses empty(), so a range of 0 to 0 is dropped');
         const [many, one] = groupData.groups;
         groupData.addCustomers(many.id, 1);
         groupData.addCustomers(one.id, 1);
@@ -59,7 +58,6 @@ test.describe('Loki customer group customer count', () => {
     });
 
     test('keeps the count range when a later column filter is added', async ({page, groupData}) => {
-        test.fail(true, 'Loki_AdminComponents flattens a range filter to a string when another filter changes (FINDINGS S1)');
         const [many, one] = groupData.groups;
         const website = groupData.websites[0];
         excludeWebsites([many.id, one.id], website.id);
@@ -105,7 +103,7 @@ test.describe('Loki customer group customer count', () => {
         }
         await expect(page.getByText('The customer grid is filtered on this group. Your other active filters and search were kept.').first()).toBeVisible();
         await expect(search).toHaveValue(groupData.marker);
-        await expect(customerGrid.getByText(group.name).first()).toBeVisible();
+        await expect(customerGrid.locator('tbody tr').getByText(group.name).first()).toBeVisible();
     });
 
     test('offers no link without the permission to manage customers', async ({browser, groupData}) => {

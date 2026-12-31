@@ -1,7 +1,9 @@
 import {APIResponse, Page} from '@playwright/test';
 import {expect, test} from './helpers/fixture';
 import {adminLogin, formKey, keyedUrl, LimitedPermission, seedLimitedAdmin, unkeyedUrl} from './helpers/admin';
-import {bulkMenu, groupRow, openBulkMenu, openGrid, openGroup, selectRows} from './helpers/customer-group';
+import {
+    bulkMenu, exclusionsField, groupRow, nameField, openBulkMenu, openGrid, openGroup, selectRows, taxField
+} from './helpers/customer-group';
 import {lokiGrid, lokiSearch} from './helpers/grid';
 
 test.use({actionTimeout: 20_000});
@@ -90,8 +92,8 @@ test.describe('Loki customer group permissions in the browser', () => {
                 await expect(page.getByRole('button', {name: button, exact: true})).toHaveCount(0);
             }
             await expect(page.getByRole('button', {name: 'Back', exact: true})).toBeVisible();
-            for (const label of ['Group Name', 'Tax Class', 'Excluded Website(s)']) {
-                await expect(page.getByLabel(label, {exact: true})).toBeDisabled();
+            for (const field of [nameField(page), taxField(page), exclusionsField(page)]) {
+                await expect(field).toBeDisabled();
             }
 
             await expectDenied(await get(page, 'loki_customer_group/index/edit'));

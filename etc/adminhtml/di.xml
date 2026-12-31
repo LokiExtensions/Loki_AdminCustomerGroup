@@ -14,6 +14,13 @@
         <plugin name="loki_admin_customer_group_delete_impact" type="Loki\AdminCustomerGroup\Plugin\GridDeleteImpact"/>
         <plugin name="loki_admin_customer_group_inline_edit_access" type="Loki\AdminCustomerGroup\Plugin\GridInlineEditAccess"/>
     </type>
+    <type name="Loki\AdminComponents\UiComponent\ListingDefinitionReader">
+        <arguments>
+            <argument name="cellTemplates" xsi:type="array">
+                <item name="columns/excluded-websites" xsi:type="string">Loki_AdminCustomerGroup::grid/cell/excluded-websites.phtml</item>
+            </argument>
+        </arguments>
+    </type>
     <type name="Loki\AdminCustomerGroup\Plugin\GridDeleteImpact">
         <arguments>
             <argument name="paramsBuilder" xsi:type="object">Loki\AdminComponents\UiComponent\MuiParamsBuilder\Proxy</argument>

@@ -96,7 +96,7 @@
                 <label translate="true">Customers</label>
             </settings>
         </column>
-        <column name="excluded_websites" component="Magento_Ui/js/grid/columns/select">
+        <column name="excluded_websites" component="Loki_AdminCustomerGroup/js/grid/columns/excluded-websites">
             <settings>
                 <options class="Loki\AdminCustomerGroup\Form\WebsiteOptions"/>
                 <filter>select</filter>
