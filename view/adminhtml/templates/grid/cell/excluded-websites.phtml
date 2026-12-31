@@ -1,0 +1,28 @@
+<?php declare(strict_types=1);
+
+use Loki\AdminComponents\Grid\Column\Column;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/** @version 1.0.0 */
+/** @var Template $block */
+/** @var Escaper $escaper */
+
+$column = $block->getColumn();
+$options = $column instanceof Column ? (array)$column->getData('options') : [];
+$labels = [];
+foreach ($options as $option) {
+    if (is_array($option) && isset($option['value'], $option['label'])) {
+        $labels[(string)$option['value']] = (string)$option['label'];
+    }
+}
+
+$value = $block->getValue();
+$names = [];
+foreach (is_array($value) ? $value : explode(',', (string)$value) as $websiteId) {
+    if (is_scalar($websiteId) && (string)$websiteId !== '') {
+        $names[] = $labels[(string)$websiteId] ?? (string)$websiteId;
+    }
+}
+?>
+<?= $escaper->escapeHtml($names === [] ? (string)__('None') : implode(', ', $names)) ?>

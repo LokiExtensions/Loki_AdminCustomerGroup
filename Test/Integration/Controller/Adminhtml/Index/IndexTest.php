@@ -54,6 +54,25 @@ class IndexTest extends AbstractBackendController
         $this->assertStringNotContainsString('loki_customer_group/index/customers/id/0/', $body);
     }
 
+    public function testTheCustomerCountLinkOfOneCustomerIsSingular(): void
+    {
+        $connection = $this->_objectManager->get(\Magento\Framework\App\ResourceConnection::class)->getConnection();
+        $connection->insert($connection->getTableName('customer_entity'), [
+            'website_id' => 1,
+            'email' => 'loki-singular@example.com',
+            'group_id' => 1,
+            'store_id' => 1,
+        ]);
+        $this->dispatch($this->uri);
+
+        $body = (string)$this->getResponse()->getBody();
+        $this->assertStringContainsString(
+            'aria-label="' . str_replace(' ', '&#x20;', 'Show 1 customer of group General') . '"',
+            $body
+        );
+        $this->assertStringNotContainsString('Show&#x20;1&#x20;customers', $body);
+    }
+
     public function testGridCarriesTheDeleteImpactForTheMassDeleteConfirmation(): void
     {
         $connection = $this->_objectManager->get(\Magento\Framework\App\ResourceConnection::class)->getConnection();

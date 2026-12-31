@@ -24,7 +24,7 @@ An alternative customer-group management interface at **Customers > Customer Gro
 - An **Excluded Website(s)** column with a website filter and in the export. It is not sortable: a group can exclude several websites.
 - Confirmed bulk deletion of selected groups, with partial success and individual rejection messages for groups Magento does not allow deleting. One request deletes at most 500 groups and moves at most 5000 customers (see **Request limits**).
 - **Change Tax Class** as a bulk action: one sub-action per customer tax class sets it on the selected groups (also select all with filters and exclusions); names and excluded websites stay. Groups that already use the tax class are reported as a notice.
-- **Inline edit** of the group name and the tax class in the grid (double-click a cell, shared editor of Loki Admin Components), saved by the same service as the form. The name of NOT LOGGED IN cannot be changed, its tax class can. The editors are not offered without the save permission.
+- **Inline edit** of the group name and the tax class in the grid (shared editor of Loki Admin Components: double-click a cell or press Enter on its Edit button, Escape cancels; the keyboard operation needs a Loki Admin Components release that contains it, see the required version in `composer.json`), saved by the same service as the form. The name of NOT LOGGED IN cannot be changed, its tax class can. The editors are not offered without the save permission, and the form fields are read-only (disabled) for a role without the save permission.
 - **Duplicate** a group from the row actions or the form: the copy gets the tax class and excluded websites of the original and the name "Copy of X" ("Copy of X (2)", "(3)" and so on when taken, up to 99 copies of one group; the original name is shortened to stay within 32 characters). The taken names are read with one query, the repository decides on uniqueness. The form button copies the stored group, not unsaved changes. NOT LOGGED IN can be copied; the copy is a normal group.
 - **Delete impact**: the confirmation of a single and of a bulk deletion states how many customers will be reassigned to the default group and names it; with *select all* (also across pages and with exclusions) the number covers the whole filtered set, without the protected groups. The result messages state how many customers were moved. Over 1000 filtered groups the bulk confirmation falls back to a text without a number.
 
@@ -80,7 +80,23 @@ The module adds three resources under **Customers > Customer Groups** in the rol
 
 Save and delete need the view resource as well. The Loki grid and form hide buttons and actions that the administrator may not use; the server checks every request independently. Write requests also require a valid admin form key.
 
-`setup:upgrade` copies the permission of `Magento_Customer::group` to the three resources for existing roles, so these roles keep their access. Magento itself denies a resource without a stored rule for any role that has an explicit deny rule, which is why this copy is needed. Native **Customers > Customer Groups** still depends on `Magento_Customer::group` only.
+`setup:upgrade` copies the permission of `Magento_Customer::group` to the three resources for existing roles, so these roles keep their access. Magento itself denies a resource without a stored rule for any role that has an explicit deny rule, which is why this copy is needed. 
+
+**Scope of the restriction:** the three resources restrict the **Loki screens only** (`loki_customer_group/*`). The native **Customers > Customer Groups** screens and their routes (`customer/group/save`, `delete`, `inlineEdit`, ...) check `Magento_Customer::group` only and are not changed by this module. The role editor stores the parent resource of every resource that is ticked, so a role that holds `group_view` also holds `Magento_Customer::group` and can still use the native screens, including saving and deleting there. Treat the split as a restriction of the Loki screens; a role that must not change or delete groups at all must not hold `Magento_Customer::group` (and with it, no Loki resource either).
+
+A role that works with the grid also needs the resource of Loki Components (`Loki_Components::index`): without it every grid refresh (search, sort, filter, paging) returns HTTP 403.
+
+## Known limitations
+
+- **Native screens:** see Permissions: the save and delete resources do not restrict the native customer group screens.
+- **Shared components (Loki Admin Components):** these are not fixed in this module.
+  - Glyph names: row checkboxes and the bulk actions menu expose icon-font characters in their accessible names.
+  - Link contrast: the admin link colour of the row actions and of the Customers link is slightly below 4.5:1.
+  - Row actions that post (Duplicate, Delete) are links, not buttons, so Space does not activate them.
+  - An inline edit error is shown with `alert()`; with an expired session the shared editor shows a technical message until the shared fix is released.
+- **Customers link:** the link to the customer grid is a GET request that stores the filter in the bookmark of the administrator. It relies on the admin secret URL key (default on).
+- **Concurrent duplicates:** `customer_group_code` has no unique database key, so two simultaneous duplicates of one group can create the same name.
+- **Counts:** the Customers column and the delete confirmation count `customer_entity`, which can differ from the customer grid between a customer change and the next customer grid reindex.
 
 ## Acceptance coverage
 

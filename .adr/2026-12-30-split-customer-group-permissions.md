@@ -31,3 +31,7 @@ A data patch (`Setup/Patch/Data/MigrateGroupPermissions`) copies the permission 
 ## Upgrade notes
 
 Run `bin/magento setup:upgrade`. Review roles in System > Permissions > User Roles when you want to restrict save or delete in the Loki screens. Custom code that checked `Magento_Customer::group` for Loki actions should check the child resources.
+
+## Scope of the restriction (clarified 2026-12-31)
+
+The resources restrict the Loki screens only. The role editor stores the parent of every ticked resource, so a role that holds a Loki child also holds `Magento_Customer::group`, and the native controllers (`customer/group/save`, `delete`, `inlineEdit`, ...) accept it. No plugin on the native controllers is added, because the native screens must stay unchanged. The resource titles say "(Loki screens only)", and the README and the story state that a role that must not write groups at all must not hold the native resource. Without the save permission the form of the Loki screen renders its fields read-only.

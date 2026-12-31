@@ -15,6 +15,7 @@
                     <argument name="acl_resource" xsi:type="string">Loki_AdminCustomerGroup::group_view</argument>
                     <argument name="cell_templates" xsi:type="array">
                         <item name="customer_count" xsi:type="string">Loki_AdminCustomerGroup::grid/cell/customer-count.phtml</item>
+                        <item name="excluded_websites" xsi:type="string">Loki_AdminCustomerGroup::grid/cell/excluded-websites.phtml</item>
                     </argument>
                     <argument name="mass_actions" xsi:type="array">
                         <item name="tax_class" xsi:type="object">Loki\AdminCustomerGroup\Grid\TaxClassMassAction</item>

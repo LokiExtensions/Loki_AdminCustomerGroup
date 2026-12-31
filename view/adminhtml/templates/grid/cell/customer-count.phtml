@@ -15,8 +15,10 @@ $item = $block->getItem();
 $count = (int)$block->getValue();
 $groupId = $item instanceof DataObject ? (int)$item->getData('customer_group_id') : 0;
 $groupName = $item instanceof DataObject ? (string)$item->getData('customer_group_code') : '';
-$url = $viewModelFactory->create(CustomerCountLink::class)->getUrl($groupId, $count);
-$label = (string)__('Show %1 customers of group %2', $count, $groupName);
+$url = $viewModelFactory->get(CustomerCountLink::class)->getUrl($groupId, $count);
+$label = $count === 1
+    ? (string)__('Show 1 customer of group %1', $groupName)
+    : (string)__('Show %1 customers of group %2', $count, $groupName);
 ?>
 <?php if ($url !== null): ?>
     <a href="<?= $escaper->escapeUrl($url) ?>" aria-label="<?= $escaper->escapeHtmlAttr($label) ?>">

@@ -12,7 +12,7 @@
 
 **Given** groups with and without excluded websites  
 **When** I open the Loki grid  
-**Then** the Excluded Website(s) column shows the website names per group, and is empty for groups without exclusions.
+**Then** the Excluded Website(s) column shows the website names per group, and shows "None" for groups without exclusions (the CSV export leaves them empty).
 
 ### when-filtering-by-a-website
 

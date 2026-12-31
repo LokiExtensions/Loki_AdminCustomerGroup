@@ -17,5 +17,5 @@ Loki_AdminComponents offers opt-in inline editing for listings that come from a 
 
 ## Consequences
 
-- The shared editor opens on double-click only and shows errors with `alert()`; the editing input has no accessible name while the cell is being edited. These are gaps of Loki_AdminComponents (reported, not patched here).
+- The shared editor opens on double-click or with Enter on an Edit button in the cell (a release of Loki_AdminComponents that contains the keyboard operation is required for the button), and Escape cancels. It shows errors with `alert()`, and the editing input has no accessible name while the cell is being edited. These are gaps of Loki_AdminComponents (reported, not patched here); see Known limitations in the README.
 - A rename that Magento rejects leaves the stale name in Magento's in-process group registry for the rest of the request; this has no effect on the database or on later requests.

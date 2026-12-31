@@ -11,7 +11,7 @@
 ### when-editing-the-name-or-the-tax-class
 
 **Given** a group and permission to save groups  
-**When** I open the editor of its Group or Tax Class cell, change the value and save  
+**When** I open the editor of its Group or Tax Class cell (double-click, or Enter on the Edit button of the cell), change the value and save  
 **Then** the group is saved with Magento's own validation and the grid shows the new value  
 **And** the excluded websites of the group are unchanged.
 

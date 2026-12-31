@@ -37,7 +37,7 @@ test.describe('Loki customer group excluded websites column', () => {
         await setPageSize(page, 50);
 
         for (const group of groupData.groups) {
-            await expect(cell(page, group.id, 'websites')).toHaveText(excluded.includes(group.id) ? website.name : '');
+            await expect(cell(page, group.id, 'websites')).toHaveText(excluded.includes(group.id) ? website.name : 'None');
         }
         const header = lokiGrid(page).locator('th[data-column="excluded_websites"]');
         await expect(header).toContainText('Excluded Website(s)');

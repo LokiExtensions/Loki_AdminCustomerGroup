@@ -14,6 +14,12 @@
 **When** I open the Loki grid  
 **Then** a Customers column shows each group's count, and groups without customers show 0.
 
+### when-the-count-is-a-link
+
+**Given** a group with customers and the permission to manage customers  
+**When** I read the Customers cell  
+**Then** the count is a link named "Show 1 customer of group X" or "Show N customers of group X" according to the number.
+
 ### when-sorting-by-customers
 
 **Given** groups with different numbers of customers  

@@ -90,6 +90,9 @@ test.describe('Loki customer group permissions in the browser', () => {
                 await expect(page.getByRole('button', {name: button, exact: true})).toHaveCount(0);
             }
             await expect(page.getByRole('button', {name: 'Back', exact: true})).toBeVisible();
+            for (const label of ['Group Name', 'Tax Class', 'Excluded Website(s)']) {
+                await expect(page.getByLabel(label, {exact: true})).toBeDisabled();
+            }
 
             await expectDenied(await get(page, 'loki_customer_group/index/edit'));
             expect((await get(page, `loki_customer_group/index/edit/id/${group.id}`)).status()).toBe(200);

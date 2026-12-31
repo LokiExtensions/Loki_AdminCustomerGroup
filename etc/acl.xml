@@ -6,15 +6,15 @@
                 <resource id="Magento_Customer::customer">
                     <resource id="Magento_Customer::group">
                         <resource id="Loki_AdminCustomerGroup::group_view"
-                                  title="View Customer Groups (Loki)"
+                                  title="View Customer Groups (Loki screens only)"
                                   translate="title"
                                   sortOrder="10"/>
                         <resource id="Loki_AdminCustomerGroup::group_save"
-                                  title="Save Customer Groups (Loki)"
+                                  title="Save Customer Groups (Loki screens only)"
                                   translate="title"
                                   sortOrder="20"/>
                         <resource id="Loki_AdminCustomerGroup::group_delete"
-                                  title="Delete Customer Groups (Loki)"
+                                  title="Delete Customer Groups (Loki screens only)"
                                   translate="title"
                                   sortOrder="30"/>
                     </resource>

@@ -8,6 +8,7 @@ The stories describe acceptance criteria, not a claim that every supported platf
 | Manage: bind edits to the requested group, including group ID zero | `Test/Unit/Form/GroupRepositoryTest.php`, `Test/Eris/GroupIdentifierTest.php` |
 | Manage: server-side group authorization | `GroupProviderTest.php`, inherited backend-controller ACL tests |
 | Permissions: nesting of view/save/delete under the native resource, per-endpoint checks, hidden controls | `Test/Integration/Acl/AclSplitTest.php`, `Test/Integration/Controller/Adminhtml/Index/*RoleTest.php`, `Test/Unit/Ui/Component/Listing/Column/GroupActionsTest.php` |
+| Permissions: read-only form without save, hidden cells, "None" in the excluded websites cell, singular count link | `GroupProviderTest.php::testEveryFieldIsReadOnly*`, `IndexTest.php::testTheCustomerCountLinkOfOneCustomerIsSingular`, `customer-group-permissions.spec.ts`, `customer-group-excluded-websites.spec.ts` |
 | Permissions: migration of existing roles, explicit deny rows, idempotence | `AclSplitTest.php` |
 | Search: partial group or tax-class name, combined filters | `Test/Integration/Grid/GridTest.php::testKeywordMatchesGroupOrTaxNameAndCombinesWithFilters` |
 | Search: literal wildcard handling and malformed input | `Test/Unit/Grid/KeywordFilterTest.php`, `Test/Unit/Grid/QueryParametersTest.php` |
